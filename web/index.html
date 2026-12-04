@@ -4,25 +4,37 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lab Inventory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@500;600&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f5f7;
-      --surface: #ffffff;
-      --surface-subtle: #f8fafc;
-      --border: #cbd5e1;
-      --border-strong: #94a3b8;
-      --text: #111827;
-      --text-secondary: #374151;
-      --text-muted: #4b5563;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --danger: #b91c1c;
-      --danger-hover: #991b1b;
+      --canvas: #dcf0ff;
+      --canvas-light: #eaf6ff;
+      --shell-bg: #ffffff;
+      --hero-top: #4a749e;
+      --hero-mid: #35587e;
+      --hero-bot: #2b486b;
+      --coral-a: #d82458;
+      --coral-b: #ec446a;
+      --ink: #142235;
+      --ink-muted: #465c75;
+      --line: #e5eef7;
+      --line-strong: #c8daec;
+      --tile-bg: #eaf4fd;
+      --tile-ink: #2e557d;
+      --stock-bg: #e6f3fd;
+      --stock-ink: #1b4973;
       --ok-bg: #dcfce7;
-      --ok-text: #166534;
+      --ok-ink: #166534;
       --err-bg: #fee2e2;
-      --err-text: #991b1b;
-      --radius: 10px;
+      --err-ink: #991b1b;
+
+      --input-h: 42px;
+      --pill-h: 36px;
+      --tile: 44px;
+      --font-ui: "Bricolage Grotesque", "Segoe UI", sans-serif;
+      --font-mono: "Azeret Mono", ui-monospace, monospace;
     }
 
     * {
@@ -31,26 +43,38 @@
 
     body {
       margin: 0;
-      padding: 24px 16px 40px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      font-size: 16px;
-      line-height: 1.5;
+      min-height: 100vh;
+      padding: 32px 16px 56px;
+      background: radial-gradient(circle at 20% 10%, var(--canvas-light) 0%, var(--canvas) 65%);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.45;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    .container {
-      max-width: 960px;
+    .bg-shapes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-shapes svg {
+      position: absolute;
+      opacity: 0.35;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
       margin: 0 auto;
-      display: grid;
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
+      background: var(--shell-bg);
+      border-radius: 22px;
+      box-shadow: 0 22px 52px rgba(34, 62, 96, 0.14);
+      overflow: hidden;
     }
 
     .sr-only {
@@ -65,157 +89,286 @@
       border: 0;
     }
 
-    header.card {
+    .hero {
+      position: relative;
+      background: linear-gradient(150deg, var(--hero-top) 0%, var(--hero-mid) 55%, var(--hero-bot) 100%);
+      color: #ffffff;
+      padding: 26px 28px 54px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 40px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .glass-btn {
+      height: var(--pill-h);
+      padding: 0 14px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+    }
+
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .search-row {
+      margin-top: 18px;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+    }
+
+    .search-pill {
+      width: 100%;
+      height: var(--input-h);
+      padding: 0 18px 0 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .search-pill::placeholder {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .filter-row {
+      margin-top: 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    h2 {
-      margin: 0;
-      font-size: 1.125rem;
-      font-weight: 700;
-    }
-
-    .header-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       gap: 10px;
     }
 
-    .metric-chip {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
-    .metric-chip strong {
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    label {
-      display: block;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    input[type="text"],
-    input[type="number"],
-    input[type="url"],
-    input[type="search"] {
-      width: 100%;
-      height: 40px;
-      padding: 8px 12px;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.95rem;
-    }
-
-    button {
-      height: 40px;
-      padding: 0 16px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      background: var(--primary);
+    .glass-select {
+      height: var(--pill-h);
+      padding: 0 30px 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background-color: rgba(255, 255, 255, 0.16);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
       color: #ffffff;
-      font-size: 0.925rem;
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.12s ease;
+      appearance: none;
     }
 
-    button:hover:not(:disabled) {
-      background: var(--primary-hover);
+    .glass-select option {
+      color: var(--ink);
+      background: #ffffff;
     }
 
-    button.secondary {
-      background: var(--surface);
-      border-color: var(--border-strong);
-      color: var(--text);
-    }
-
-    button.secondary:hover:not(:disabled) {
-      background: #f1f5f9;
-    }
-
-    button.danger {
-      background: var(--danger);
+    .coral-btn {
+      height: var(--pill-h);
+      padding: 0 18px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--coral-a) 0%, var(--coral-b) 100%);
       color: #ffffff;
-    }
-
-    button.danger:hover:not(:disabled) {
-      background: var(--danger-hover);
-    }
-
-    button.compact {
-      height: 36px;
-      padding: 0 12px;
+      font-family: var(--font-ui);
       font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(216, 36, 88, 0.34);
+      transition: transform 0.12s ease, filter 0.12s ease;
     }
 
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+    .coral-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
     }
 
-    input:focus-visible,
-    button:focus-visible,
-    summary:focus-visible {
-      outline: 2px solid var(--primary);
+    .hero-meta {
+      margin-top: 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .hero-wave {
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 44px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .hero :focus-visible {
+      outline: 2px solid var(--coral-b);
       outline-offset: 2px;
     }
 
-    .endpoint-bar {
+    .app-body {
+      position: relative;
+      padding: 12px 28px 84px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .app-body :focus-visible,
+    .log-wrap :focus-visible {
+      outline: 2px solid var(--hero-bot);
+      outline-offset: 2px;
+    }
+
+    .sheet-card {
+      background: #f8fbff;
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .sheet-card[hidden] {
+      display: none;
+    }
+
+    .sheet-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .std-input {
+      width: 100%;
+      height: var(--input-h);
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 0.925rem;
+      font-weight: 500;
+    }
+
+    .endpoint-grid {
       display: grid;
       grid-template-columns: 1fr auto auto;
       gap: 10px;
       align-items: end;
     }
 
-    .endpoint-bar[hidden] {
-      display: none;
-    }
-
-    .add-form {
+    .add-grid {
       display: grid;
-      grid-template-columns: 2fr 110px 1.6fr auto;
+      grid-template-columns: 1.8fr 100px 1.4fr;
       gap: 12px;
       align-items: end;
-      margin-top: 14px;
+    }
+
+    .sheet-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-form-primary {
+      height: var(--input-h);
+      padding: 0 20px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--coral-a) 0%, var(--coral-b) 100%);
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-form-secondary {
+      height: var(--input-h);
+      padding: 0 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-form-secondary:hover {
+      background: #f1f6fc;
     }
 
     .feedback {
-      padding: 12px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.925rem;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
       font-weight: 600;
+      border: 1px solid transparent;
     }
 
     .feedback[hidden] {
@@ -225,120 +378,226 @@
     .feedback.ok {
       background: var(--ok-bg);
       border-color: #86efac;
-      color: var(--ok-text);
+      color: var(--ok-ink);
     }
 
     .feedback.err {
       background: var(--err-bg);
       border-color: #fca5a5;
-      color: var(--err-text);
+      color: var(--err-ink);
     }
 
-    .table-header {
+    .items-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .item-card {
+      min-height: 76px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      box-shadow: 0 4px 14px rgba(43, 72, 107, 0.06);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 14px;
     }
 
-    .search-box {
-      width: 260px;
-      max-width: 100%;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.95rem;
-    }
-
-    th {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 2px solid var(--border);
-      color: var(--text-secondary);
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    td {
-      padding: 12px;
-      border-bottom: 1px solid #e2e8f0;
-      vertical-align: middle;
-    }
-
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    .item-name {
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .item-location {
-      color: var(--text-secondary);
-    }
-
-    .stock-control {
-      display: inline-flex;
+    .item-main {
+      display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
     }
 
-    .stock-btn {
-      width: 36px;
-      height: 36px;
-      padding: 0;
+    .icon-tile {
+      width: var(--tile);
+      height: var(--tile);
+      border-radius: 12px;
+      background: var(--tile-bg);
+      color: var(--tile-ink);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.05rem;
-      font-weight: 700;
+      flex-shrink: 0;
     }
 
-    .stock-value {
-      min-width: 32px;
-      text-align: center;
+    .item-text {
+      min-width: 0;
+    }
+
+    .item-name {
+      font-size: 1rem;
       font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-loc {
+      margin-top: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .item-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stock-pill {
+      height: var(--pill-h);
+      min-width: 112px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--stock-bg);
+      color: var(--stock-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--stock-ink);
+      font-family: var(--font-ui);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      background: rgba(27, 73, 115, 0.12);
+    }
+
+    .step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .stock-num {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-width: 28px;
+      text-align: center;
       font-variant-numeric: tabular-nums;
     }
 
-    .actions-cell {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .empty-row td {
-      text-align: center;
-      padding: 28px 12px;
-      color: var(--text-muted);
-    }
-
-    .inline-edit-input {
-      height: 36px !important;
-      font-size: 0.9rem !important;
-    }
-
-    details.log-card {
-      padding: 0;
-      overflow: hidden;
-    }
-
-    details.log-card summary {
-      padding: 14px 20px;
+    .pill-btn {
+      height: var(--pill-h);
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 0.85rem;
       font-weight: 600;
-      font-size: 0.925rem;
-      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .pill-btn:hover {
+      background: #f1f6fc;
+    }
+
+    .pill-btn.danger {
+      border-color: transparent;
+      background: #b91c1c;
+      color: #ffffff;
+    }
+
+    .pill-btn.danger:hover {
+      background: #991b1b;
+    }
+
+    .pill-btn.save {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--coral-a) 0%, var(--coral-b) 100%);
+      color: #ffffff;
+    }
+
+    .inline-edit-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.6fr 1.2fr 92px auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inline-input {
+      width: 100%;
+      height: var(--pill-h);
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .empty-card {
+      padding: 36px 20px;
+      border-radius: 14px;
+      border: 1px dashed var(--line-strong);
+      text-align: center;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .fab-btn {
+      position: absolute;
+      right: 28px;
+      bottom: 20px;
+      width: 52px;
+      height: 52px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--coral-a) 0%, var(--coral-b) 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 22px rgba(216, 36, 88, 0.36);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .fab-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .log-wrap {
+      border-top: 1px solid var(--line);
+      background: #f8fbff;
+    }
+
+    .log-wrap summary {
+      padding: 13px 28px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-muted);
       cursor: pointer;
       list-style: none;
       display: flex;
@@ -346,109 +605,169 @@
       justify-content: space-between;
     }
 
-    details.log-card summary::-webkit-details-marker {
+    .log-wrap summary::-webkit-details-marker {
       display: none;
     }
 
-    details.log-card pre {
+    .log-wrap pre {
       margin: 0;
-      padding: 14px 20px;
-      border-top: 1px solid var(--border);
-      background: #111827;
-      color: #f9fafb;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.84rem;
-      line-height: 1.45;
+      padding: 14px 28px 18px;
+      border-top: 1px solid var(--line);
+      background: #142235;
+      color: #f1f6fc;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
       overflow-x: auto;
     }
 
-    @media (max-width: 720px) {
-      .add-form {
+    @media (max-width: 680px) {
+      .hero {
+        padding: 22px 18px 48px;
+      }
+
+      .app-body {
+        padding: 10px 18px 84px;
+      }
+
+      .add-grid,
+      .endpoint-grid,
+      .inline-edit-row {
         grid-template-columns: 1fr;
       }
 
-      .endpoint-bar {
-        grid-template-columns: 1fr;
+      .item-card {
+        flex-direction: column;
+        align-items: stretch;
       }
 
-      .search-box {
-        width: 100%;
+      .item-controls {
+        justify-content: space-between;
       }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="card">
-      <div class="brand-group">
-        <h1>Lab Inventory</h1>
+  <div class="bg-shapes" aria-hidden="true">
+    <svg style="top: 8%; left: 6%;" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8ad29d" stroke-width="2.5">
+      <line x1="12" y1="4" x2="12" y2="20" /><line x1="4" y1="12" x2="20" y2="12" />
+    </svg>
+    <svg style="top: 22%; right: 7%;" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ea7f94" stroke-width="2.5">
+      <circle cx="12" cy="12" r="8" />
+    </svg>
+    <svg style="bottom: 18%; left: 7%;" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f0cd67" stroke-width="2.5">
+      <polygon points="12,4 21,20 3,20" />
+    </svg>
+    <svg style="bottom: 14%; right: 8%;" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7cb6e8" stroke-width="2.5">
+      <line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" />
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <header class="hero">
+      <div class="hero-top">
+        <h1 class="hero-title">Lab Inventory</h1>
+        <div class="hero-actions">
+          <button type="button" class="glass-btn" id="refreshBtn">Refresh</button>
+          <button type="button" class="glass-btn" id="endpointToggleBtn" aria-expanded="false" aria-controls="endpointPanel">Endpoint</button>
+        </div>
       </div>
-      <div class="header-right">
-        <div class="metric-chip">Items: <strong id="itemCount">0</strong></div>
-        <div class="metric-chip">Total Units: <strong id="unitCount">0</strong></div>
-        <button type="button" class="secondary compact" id="refreshBtn">Refresh</button>
-        <button type="button" class="secondary compact" id="endpointToggleBtn" aria-expanded="false" aria-controls="endpointPanel">Endpoint</button>
+
+      <div class="search-row">
+        <label for="searchInput" class="sr-only">Search items</label>
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="searchInput" class="search-pill" type="search" placeholder="Search items" />
+        </div>
       </div>
+
+      <div class="filter-row">
+        <div class="filter-pills">
+          <label for="locationFilter" class="sr-only">Filter by location</label>
+          <select id="locationFilter" class="glass-select">
+            <option value="">All Locations</option>
+          </select>
+
+          <label for="sortSelect" class="sr-only">Sort items</label>
+          <select id="sortSelect" class="glass-select">
+            <option value="name-asc">Name A to Z</option>
+            <option value="stock-desc">Stock High to Low</option>
+            <option value="stock-asc">Stock Low to High</option>
+          </select>
+        </div>
+
+        <button type="button" class="coral-btn" id="headerAddBtn" aria-expanded="false" aria-controls="addSheet">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add Item</span>
+        </button>
+      </div>
+
+      <div class="hero-meta" id="summaryLine">Loading items...</div>
+
+      <svg class="hero-wave" viewBox="0 0 760 44" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,26 C180,46 390,4 580,24 C660,33 720,18 760,14 L760,44 L0,44 Z" fill="rgba(255,255,255,0.22)" />
+        <path d="M0,20 C190,-2 380,44 590,22 C665,14 720,24 760,28 L760,44 L0,44 Z" fill="#ffffff" />
+      </svg>
     </header>
 
-    <section id="endpointPanel" class="card endpoint-bar" aria-label="API connection settings" hidden>
-      <div>
-        <label for="apiUrl">API URL</label>
-        <input id="apiUrl" type="url" placeholder="https://your-url.lambda-url.us-east-1.on.aws" />
-      </div>
-      <button type="button" id="connectBtn">Connect</button>
-      <button type="button" class="secondary" id="resetUrlBtn">Reset</button>
-    </section>
+    <main class="app-body">
+      <section id="endpointPanel" class="sheet-card" aria-label="API Endpoint" hidden>
+        <h2 class="sheet-title">API Endpoint</h2>
+        <div class="endpoint-grid">
+          <div>
+            <label for="apiUrl" class="field-label">Endpoint URL</label>
+            <input id="apiUrl" class="std-input" type="url" placeholder="https://your-url.lambda-url.us-east-1.on.aws" />
+          </div>
+          <button type="button" class="btn-form-primary" id="connectBtn">Connect</button>
+          <button type="button" class="btn-form-secondary" id="resetUrlBtn">Reset</button>
+        </div>
+      </section>
 
-    <div id="feedbackBanner" class="feedback" role="status" aria-live="polite" hidden></div>
-
-    <main class="container">
-      <section class="card" aria-labelledby="addHeading">
-        <h2 id="addHeading">Add Item</h2>
-        <form id="addForm" class="add-form">
-          <div>
-            <label for="itemName">Name</label>
-            <input id="itemName" type="text" required placeholder="Oscilloscope" />
+      <section id="addSheet" class="sheet-card" aria-labelledby="addHeading" hidden>
+        <h2 id="addHeading" class="sheet-title">Add Item</h2>
+        <form id="addForm">
+          <div class="add-grid">
+            <div>
+              <label for="itemName" class="field-label">Name</label>
+              <input id="itemName" class="std-input" type="text" required placeholder="Oscilloscope" />
+            </div>
+            <div>
+              <label for="itemStock" class="field-label">Stock</label>
+              <input id="itemStock" class="std-input" type="number" min="0" step="1" value="1" required />
+            </div>
+            <div>
+              <label for="itemLocation" class="field-label">Location</label>
+              <input id="itemLocation" class="std-input" type="text" placeholder="Lab A, Bench 5" />
+            </div>
           </div>
-          <div>
-            <label for="itemStock">Stock</label>
-            <input id="itemStock" type="number" min="0" step="1" value="1" required />
+          <div class="sheet-actions">
+            <button type="button" class="btn-form-secondary" id="cancelAddBtn">Cancel</button>
+            <button type="submit" class="btn-form-primary" id="submitAddBtn">Save Item</button>
           </div>
-          <div>
-            <label for="itemLocation">Location</label>
-            <input id="itemLocation" type="text" placeholder="Lab A, Bench 5" />
-          </div>
-          <button type="submit" id="addBtn">Add Item</button>
         </form>
       </section>
 
-      <section class="card" aria-labelledby="itemsHeading">
-        <div class="table-header">
-          <h2 id="itemsHeading">Items</h2>
-          <div class="search-box">
-            <label for="searchInput" class="sr-only">Search items</label>
-            <input id="searchInput" type="search" placeholder="Search items" />
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Location</th>
-                <th scope="col">Stock</th>
-                <th scope="col">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="itemsBody">
-              <tr class="empty-row"><td colspan="4">Loading items...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+      <div id="feedbackBanner" class="feedback" role="status" aria-live="polite" hidden></div>
+
+      <div id="itemsList" class="items-list" role="list">
+        <div class="empty-card">Loading items...</div>
+      </div>
+
+      <button type="button" class="fab-btn" id="fabAddBtn" aria-label="Add item" aria-expanded="false" aria-controls="addSheet">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
     </main>
 
-    <details class="card log-card">
+    <details class="log-wrap">
       <summary>
         <span>Request Log</span>
         <span id="logStatus">Idle</span>
@@ -464,11 +783,15 @@
     const apiUrlInput = document.getElementById("apiUrl");
     const endpointPanel = document.getElementById("endpointPanel");
     const endpointToggleBtn = document.getElementById("endpointToggleBtn");
-    const itemCountEl = document.getElementById("itemCount");
-    const unitCountEl = document.getElementById("unitCount");
+    const addSheet = document.getElementById("addSheet");
+    const headerAddBtn = document.getElementById("headerAddBtn");
+    const fabAddBtn = document.getElementById("fabAddBtn");
     const feedbackBanner = document.getElementById("feedbackBanner");
     const searchInput = document.getElementById("searchInput");
-    const itemsBody = document.getElementById("itemsBody");
+    const locationFilter = document.getElementById("locationFilter");
+    const sortSelect = document.getElementById("sortSelect");
+    const summaryLine = document.getElementById("summaryLine");
+    const itemsList = document.getElementById("itemsList");
     const logStatus = document.getElementById("logStatus");
     const rawOutput = document.getElementById("rawOutput");
 
@@ -495,6 +818,16 @@
       const open = typeof forceOpen === "boolean" ? forceOpen : endpointPanel.hidden;
       endpointPanel.hidden = !open;
       endpointToggleBtn.setAttribute("aria-expanded", String(open));
+    }
+
+    function toggleAddSheet(forceOpen) {
+      const open = typeof forceOpen === "boolean" ? forceOpen : addSheet.hidden;
+      addSheet.hidden = !open;
+      headerAddBtn.setAttribute("aria-expanded", String(open));
+      fabAddBtn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        document.getElementById("itemName").focus();
+      }
     }
 
     function recordLog(method, path, status, payload) {
@@ -531,21 +864,77 @@
         return { status: res.status, data };
       } catch (err) {
         recordLog(method, path, "NETWORK", { error: String(err) });
-        showFeedback("err", "Unable to reach the API endpoint.");
+        showFeedback("err", "Unable to reach API.");
         toggleEndpointPanel(true);
         return null;
       }
     }
 
-    function updateMetrics(items) {
-      itemCountEl.textContent = String(items.length);
-      const totalUnits = items.reduce((sum, item) => sum + (Number(item.stock) || 0), 0);
-      unitCountEl.textContent = String(totalUnits);
+    function updateLocationOptions(items) {
+      const prev = locationFilter.value;
+      const locs = Array.from(
+        new Set(items.map((x) => String(x.location || "").trim()).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b));
+
+      locationFilter.innerHTML = '<option value="">All Locations</option>';
+      for (const loc of locs) {
+        const opt = document.createElement("option");
+        opt.value = loc;
+        opt.textContent = loc;
+        locationFilter.appendChild(opt);
+      }
+      if (locs.includes(prev)) {
+        locationFilter.value = prev;
+      }
+    }
+
+    function updateSummary(filteredItems) {
+      const n = filteredItems.length;
+      const units = filteredItems.reduce((sum, item) => sum + (Number(item.stock) || 0), 0);
+      const itemLabel = n === 1 ? "item" : "items";
+      const unitLabel = units === 1 ? "unit" : "units";
+      summaryLine.textContent = `${n} ${itemLabel}, ${units} ${unitLabel}`;
+    }
+
+    function createBoxSvg() {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", "20");
+      svg.setAttribute("height", "20");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      svg.innerHTML = '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line>';
+      return svg;
+    }
+
+    function createPinSvg() {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", "13");
+      svg.setAttribute("height", "13");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2.2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      svg.innerHTML = '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle>';
+      return svg;
     }
 
     function renderItems() {
       const query = searchInput.value.trim().toLowerCase();
+      const locFilter = locationFilter.value;
+      const sortMode = sortSelect.value;
+
       const filtered = itemsCache.filter((item) => {
+        if (locFilter && String(item.location || "").trim() !== locFilter) {
+          return false;
+        }
         if (!query) return true;
         return (
           String(item.name || "").toLowerCase().includes(query) ||
@@ -554,134 +943,154 @@
         );
       });
 
-      itemsBody.innerHTML = "";
+      filtered.sort((a, b) => {
+        if (sortMode === "stock-desc") {
+          return (Number(b.stock) || 0) - (Number(a.stock) || 0);
+        }
+        if (sortMode === "stock-asc") {
+          return (Number(a.stock) || 0) - (Number(b.stock) || 0);
+        }
+        return String(a.name || "").localeCompare(String(b.name || ""));
+      });
+
+      updateSummary(filtered);
+      itemsList.innerHTML = "";
+
       if (!filtered.length) {
-        const tr = document.createElement("tr");
-        tr.className = "empty-row";
-        const td = document.createElement("td");
-        td.colSpan = 4;
-        td.textContent = itemsCache.length ? "No matching items." : "No items yet.";
-        tr.appendChild(td);
-        itemsBody.appendChild(tr);
+        const empty = document.createElement("div");
+        empty.className = "empty-card";
+        empty.textContent = itemsCache.length ? "No matching items." : "No items yet.";
+        itemsList.appendChild(empty);
         return;
       }
 
       for (const item of filtered) {
-        const tr = document.createElement("tr");
+        const card = document.createElement("article");
+        card.className = "item-card";
+        card.setAttribute("role", "listitem");
 
         if (editingId === item.itemId) {
-          const tdName = document.createElement("td");
-          const nameInput = document.createElement("input");
-          nameInput.type = "text";
-          nameInput.className = "inline-edit-input";
-          nameInput.value = item.name || "";
-          nameInput.setAttribute("aria-label", "Edit item name");
-          tdName.appendChild(nameInput);
+          const row = document.createElement("div");
+          row.className = "inline-edit-row";
 
-          const tdLoc = document.createElement("td");
-          const locInput = document.createElement("input");
-          locInput.type = "text";
-          locInput.className = "inline-edit-input";
-          locInput.value = item.location || "";
-          locInput.setAttribute("aria-label", "Edit item location");
-          tdLoc.appendChild(locInput);
+          const nameIn = document.createElement("input");
+          nameIn.type = "text";
+          nameIn.className = "inline-input";
+          nameIn.value = item.name || "";
+          nameIn.setAttribute("aria-label", "Edit item name");
 
-          const tdStock = document.createElement("td");
-          const stkInput = document.createElement("input");
-          stkInput.type = "number";
-          stkInput.min = "0";
-          stkInput.step = "1";
-          stkInput.className = "inline-edit-input";
-          stkInput.style.width = "88px";
-          stkInput.value = String(item.stock ?? 0);
-          stkInput.setAttribute("aria-label", "Edit stock quantity");
-          tdStock.appendChild(stkInput);
+          const locIn = document.createElement("input");
+          locIn.type = "text";
+          locIn.className = "inline-input";
+          locIn.value = item.location || "";
+          locIn.placeholder = "Location";
+          locIn.setAttribute("aria-label", "Edit item location");
 
-          const tdAct = document.createElement("td");
-          tdAct.className = "actions-cell";
+          const stkIn = document.createElement("input");
+          stkIn.type = "number";
+          stkIn.min = "0";
+          stkIn.step = "1";
+          stkIn.className = "inline-input";
+          stkIn.value = String(item.stock ?? 0);
+          stkIn.setAttribute("aria-label", "Edit stock");
 
           const saveBtn = document.createElement("button");
           saveBtn.type = "button";
-          saveBtn.className = "compact";
+          saveBtn.className = "pill-btn save";
           saveBtn.textContent = "Save";
           saveBtn.addEventListener("click", () => {
-            saveEdit(item.itemId, nameInput.value, stkInput.value, locInput.value);
+            saveEdit(item.itemId, nameIn.value, stkIn.value, locIn.value);
           });
 
           const cancelBtn = document.createElement("button");
           cancelBtn.type = "button";
-          cancelBtn.className = "secondary compact";
+          cancelBtn.className = "pill-btn";
           cancelBtn.textContent = "Cancel";
           cancelBtn.addEventListener("click", () => {
             editingId = null;
             renderItems();
           });
 
-          tdAct.appendChild(saveBtn);
-          tdAct.appendChild(cancelBtn);
-          tr.append(tdName, tdLoc, tdStock, tdAct);
-          itemsBody.appendChild(tr);
+          row.append(nameIn, locIn, stkIn, saveBtn, cancelBtn);
+          card.appendChild(row);
+          itemsList.appendChild(card);
           continue;
         }
 
-        const tdName = document.createElement("td");
-        tdName.className = "item-name";
-        tdName.textContent = item.name || "";
+        const main = document.createElement("div");
+        main.className = "item-main";
 
-        const tdLoc = document.createElement("td");
-        tdLoc.className = "item-location";
-        tdLoc.textContent = item.location || "Unassigned";
+        const tile = document.createElement("div");
+        tile.className = "icon-tile";
+        tile.appendChild(createBoxSvg());
 
-        const tdStock = document.createElement("td");
-        const stepper = document.createElement("div");
-        stepper.className = "stock-control";
+        const textWrap = document.createElement("div");
+        textWrap.className = "item-text";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "item-name";
+        nameEl.textContent = item.name || "";
+
+        const locEl = document.createElement("div");
+        locEl.className = "item-loc";
+        locEl.appendChild(createPinSvg());
+        const locSpan = document.createElement("span");
+        locSpan.textContent = item.location || "Unassigned";
+        locEl.appendChild(locSpan);
+
+        textWrap.append(nameEl, locEl);
+        main.append(tile, textWrap);
+
+        const controls = document.createElement("div");
+        controls.className = "item-controls";
+
+        const pill = document.createElement("div");
+        pill.className = "stock-pill";
 
         const decBtn = document.createElement("button");
         decBtn.type = "button";
-        decBtn.className = "secondary stock-btn";
+        decBtn.className = "step-btn";
         decBtn.textContent = "-";
         decBtn.setAttribute("aria-label", `Decrease stock for ${item.name}`);
         decBtn.disabled = Number(item.stock) <= 0 || busy;
         decBtn.addEventListener("click", () => changeStock(item, -1));
 
-        const valSpan = document.createElement("span");
-        valSpan.className = "stock-value";
-        valSpan.textContent = String(item.stock ?? 0);
+        const numSpan = document.createElement("span");
+        numSpan.className = "stock-num";
+        numSpan.textContent = String(item.stock ?? 0);
 
         const incBtn = document.createElement("button");
         incBtn.type = "button";
-        incBtn.className = "secondary stock-btn";
+        incBtn.className = "step-btn";
         incBtn.textContent = "+";
         incBtn.setAttribute("aria-label", `Increase stock for ${item.name}`);
         incBtn.disabled = busy;
         incBtn.addEventListener("click", () => changeStock(item, 1));
 
-        stepper.append(decBtn, valSpan, incBtn);
-        tdStock.appendChild(stepper);
-
-        const tdAct = document.createElement("td");
-        tdAct.className = "actions-cell";
+        pill.append(decBtn, numSpan, incBtn);
+        controls.appendChild(pill);
 
         if (deletingId === item.itemId) {
           const confirmBtn = document.createElement("button");
           confirmBtn.type = "button";
-          confirmBtn.className = "danger compact";
+          confirmBtn.className = "pill-btn danger";
           confirmBtn.textContent = "Confirm";
           confirmBtn.addEventListener("click", () => deleteItem(item.itemId, item.name));
 
           const cancelBtn = document.createElement("button");
           cancelBtn.type = "button";
-          cancelBtn.className = "secondary compact";
+          cancelBtn.className = "pill-btn";
           cancelBtn.textContent = "Cancel";
           cancelBtn.addEventListener("click", () => {
             deletingId = null;
             renderItems();
           });
-          tdAct.append(confirmBtn, cancelBtn);
+
+          controls.append(confirmBtn, cancelBtn);
         } else {
           const editBtn = document.createElement("button");
           editBtn.type = "button";
-          editBtn.className = "secondary compact";
+          editBtn.className = "pill-btn";
           editBtn.textContent = "Edit";
           editBtn.addEventListener("click", () => {
             deletingId = null;
@@ -691,18 +1100,19 @@
 
           const delBtn = document.createElement("button");
           delBtn.type = "button";
-          delBtn.className = "secondary compact";
+          delBtn.className = "pill-btn";
           delBtn.textContent = "Delete";
           delBtn.addEventListener("click", () => {
             editingId = null;
             deletingId = item.itemId;
             renderItems();
           });
-          tdAct.append(editBtn, delBtn);
+
+          controls.append(editBtn, delBtn);
         }
 
-        tr.append(tdName, tdLoc, tdStock, tdAct);
-        itemsBody.appendChild(tr);
+        card.append(main, controls);
+        itemsList.appendChild(card);
       }
     }
 
@@ -710,12 +1120,11 @@
       const res = await callApi("GET", "/items");
       if (!res) return;
       if (res.status !== 200) {
-        showFeedback("err", res.data.error || `Failed to load items (${res.status}).`);
+        showFeedback("err", res.data.error || `Request failed (${res.status}).`);
         return;
       }
       itemsCache = Array.isArray(res.data.items) ? res.data.items : [];
-      itemsCache.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
-      updateMetrics(itemsCache);
+      updateLocationOptions(itemsCache);
       renderItems();
       if (!quiet) {
         showFeedback("ok", "Inventory refreshed.");
@@ -749,13 +1158,13 @@
         return;
       }
       if (!Number.isInteger(stock) || stock < 0) {
-        showFeedback("err", "Stock must be a whole number of 0 or more.");
+        showFeedback("err", "Stock must be 0 or higher.");
         return;
       }
       const res = await callApi("PUT", `/items/${encodeURIComponent(id)}`, { name, stock, location });
       if (res && res.status === 200) {
         editingId = null;
-        showFeedback("ok", `Saved changes to ${name}.`);
+        showFeedback("ok", `Saved ${name}.`);
         await loadItems(true);
       } else if (res) {
         showFeedback("err", res.data.error || "Unable to save item.");
@@ -789,7 +1198,7 @@
         return;
       }
       if (!Number.isInteger(stock) || stock < 0) {
-        showFeedback("err", "Stock must be a whole number of 0 or more.");
+        showFeedback("err", "Stock must be 0 or higher.");
         stockInput.focus();
         return;
       }
@@ -799,6 +1208,7 @@
         nameInput.value = "";
         stockInput.value = "1";
         locInput.value = "";
+        toggleAddSheet(false);
         showFeedback("ok", `Added ${name}.`);
         await loadItems(true);
       } else if (res) {
@@ -808,6 +1218,9 @@
 
     document.getElementById("refreshBtn").addEventListener("click", () => loadItems(false));
     endpointToggleBtn.addEventListener("click", () => toggleEndpointPanel());
+    headerAddBtn.addEventListener("click", () => toggleAddSheet());
+    fabAddBtn.addEventListener("click", () => toggleAddSheet(true));
+    document.getElementById("cancelAddBtn").addEventListener("click", () => toggleAddSheet(false));
 
     document.getElementById("connectBtn").addEventListener("click", async () => {
       const health = await callApi("GET", "/health");
@@ -828,6 +1241,8 @@
     });
 
     searchInput.addEventListener("input", renderItems);
+    locationFilter.addEventListener("change", renderItems);
+    sortSelect.addEventListener("change", renderItems);
 
     apiUrlInput.value = localStorage.getItem(STORAGE_KEY) || DEFAULT_API_URL;
     loadItems(true);
