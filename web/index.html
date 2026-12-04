@@ -22,8 +22,6 @@
       --ok-text: #166534;
       --err-bg: #fee2e2;
       --err-text: #991b1b;
-      --wait-bg: #dbeafe;
-      --wait-text: #1e40af;
       --radius: 10px;
     }
 
@@ -93,30 +91,6 @@
       margin: 0;
       font-size: 1.125rem;
       font-weight: 700;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .badge.ok {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-    }
-
-    .badge.err {
-      background: var(--err-bg);
-      color: var(--err-text);
-    }
-
-    .badge.wait {
-      background: var(--wait-bg);
-      color: var(--wait-text);
     }
 
     .header-right {
@@ -408,7 +382,6 @@
     <header class="card">
       <div class="brand-group">
         <h1>Lab Inventory</h1>
-        <span id="connBadge" class="badge wait">Loading</span>
       </div>
       <div class="header-right">
         <div class="metric-chip">Items: <strong id="itemCount">0</strong></div>
@@ -491,7 +464,6 @@
     const apiUrlInput = document.getElementById("apiUrl");
     const endpointPanel = document.getElementById("endpointPanel");
     const endpointToggleBtn = document.getElementById("endpointToggleBtn");
-    const connBadge = document.getElementById("connBadge");
     const itemCountEl = document.getElementById("itemCount");
     const unitCountEl = document.getElementById("unitCount");
     const feedbackBanner = document.getElementById("feedbackBanner");
@@ -507,11 +479,6 @@
 
     function getBaseUrl() {
       return apiUrlInput.value.trim().replace(/\/+$/, "");
-    }
-
-    function setConnectionState(kind, label) {
-      connBadge.className = "badge " + kind;
-      connBadge.textContent = label;
     }
 
     function showFeedback(kind, message) {
@@ -539,7 +506,6 @@
     async function callApi(method, path, body) {
       const base = getBaseUrl();
       if (!base) {
-        setConnectionState("err", "Offline");
         toggleEndpointPanel(true);
         showFeedback("err", "Enter an API URL to connect.");
         return null;
@@ -562,14 +528,8 @@
           data = { raw: text };
         }
         recordLog(method, path, res.status, data);
-        if (res.status >= 500) {
-          setConnectionState("err", "Backend Error");
-        } else {
-          setConnectionState("ok", "Connected");
-        }
         return { status: res.status, data };
       } catch (err) {
-        setConnectionState("err", "Offline");
         recordLog(method, path, "NETWORK", { error: String(err) });
         showFeedback("err", "Unable to reach the API endpoint.");
         toggleEndpointPanel(true);
@@ -747,7 +707,6 @@
     }
 
     async function loadItems(quiet = false) {
-      setConnectionState("wait", "Loading");
       const res = await callApi("GET", "/items");
       if (!res) return;
       if (res.status !== 200) {
