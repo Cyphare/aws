@@ -67,6 +67,16 @@ class FakeS3Client:
         return result
 
 
+class BrokenS3Client:
+    """Mock S3 client simulating missing bucket or unexpected runtime errors."""
+
+    def __init__(self, exc: Exception):
+        self.exc = exc
+
+    def list_objects_v2(self, **kwargs):
+        raise self.exc
+
+
 def make_event(method: str, path: str, body=None, base64_encoded: bool = False) -> dict:
     """Build a Payload Format 2.0 event matching Lambda Function URL / HTTP API."""
     event = {
@@ -96,12 +106,14 @@ class LambdaFunctionTestCase(unittest.TestCase):
     def tearDown(self):
         lambda_function._s3_client = None
 
-    def test_health_root(self):
-        res = lambda_function.lambda_handler(make_event("GET", "/"))
-        self.assertEqual(res["statusCode"], 200)
-        payload = json.loads(res["body"])
-        self.assertEqual(payload["status"], "ok")
-        self.assertEqual(payload["storage"], "Amazon S3")
+    def test_health_root_and_health_route(self):
+        for route in ("/", "/health"):
+            res = lambda_function.lambda_handler(make_event("GET", route))
+            self.assertEqual(res["statusCode"], 200)
+            payload = json.loads(res["body"])
+            self.assertEqual(payload["status"], "ok")
+            self.assertEqual(payload["storage"], "Amazon S3")
+            self.assertIn("GET /health", payload["endpoints"])
 
     def test_options_cors_preflight(self):
         res = lambda_function.lambda_handler(make_event("OPTIONS", "/items"))
@@ -132,7 +144,7 @@ class LambdaFunctionTestCase(unittest.TestCase):
         self.assertEqual(body2["stock"], 0)
         self.assertEqual(body2["location"], "")
 
-    def test_create_item_validation_errors(self):
+    def test_create_item_validation_errors_and_oversized_body(self):
         bad_payloads = [
             {},
             {"name": "   "},
@@ -152,6 +164,11 @@ class LambdaFunctionTestCase(unittest.TestCase):
         )
         self.assertEqual(invalid_json_res["statusCode"], 400)
 
+        oversized = {"name": "A" * 70000}
+        oversized_res = lambda_function.lambda_handler(make_event("POST", "/items", oversized))
+        self.assertEqual(oversized_res["statusCode"], 400)
+        self.assertIn("too large", json.loads(oversized_res["body"])["error"])
+
     def test_list_items_empty_and_pagination(self):
         res_empty = lambda_function.lambda_handler(make_event("GET", "/items"))
         self.assertEqual(res_empty["statusCode"], 200)
@@ -170,7 +187,6 @@ class LambdaFunctionTestCase(unittest.TestCase):
             "items/id-2.json",
             json.dumps({"itemId": "id-2", "name": "Power Supply", "stock": 2, "location": "Rack 3"}).encode(),
         )
-        # Non-JSON prefix marker should be ignored
         self.fake_s3.put_object(bucket, "items/", b"")
 
         res_list = lambda_function.lambda_handler(make_event("GET", "/items"))
@@ -234,12 +250,37 @@ class LambdaFunctionTestCase(unittest.TestCase):
         del_again = lambda_function.lambda_handler(make_event("DELETE", f"/items/{item_id}"))
         self.assertEqual(del_again["statusCode"], 404)
 
-    def test_path_traversal_and_unknown_route(self):
-        traversal_res = lambda_function.lambda_handler(make_event("GET", "/items/..secret"))
-        self.assertEqual(traversal_res["statusCode"], 400)
+    def test_invalid_item_ids_and_unknown_route(self):
+        for bad_id in ("..secret", "bad%20id", "x" * 129, "bad%0Aid"):
+            res = lambda_function.lambda_handler(make_event("GET", f"/items/{bad_id}"))
+            self.assertEqual(res["statusCode"], 400, f"Expected 400 for {bad_id}")
 
         unknown_res = lambda_function.lambda_handler(make_event("GET", "/unknown"))
         self.assertEqual(unknown_res["statusCode"], 404)
+
+    def test_controlled_500_on_s3_client_error_and_unexpected_exception(self):
+        lambda_function._s3_client = BrokenS3Client(
+            lambda_function.ClientError(
+                {
+                    "Error": {
+                        "Code": "NoSuchBucket",
+                        "Message": "The specified bucket inventory-secret-name does not exist",
+                    }
+                },
+                "ListObjectsV2",
+            )
+        )
+        res = lambda_function.lambda_handler(make_event("GET", "/items"))
+        self.assertEqual(res["statusCode"], 500)
+        body = json.loads(res["body"])
+        self.assertEqual(body, {"error": "Storage backend unavailable", "code": "NoSuchBucket"})
+        self.assertNotIn("inventory-secret-name", res["body"])
+
+        lambda_function._s3_client = BrokenS3Client(RuntimeError("sensitive internal trace"))
+        res2 = lambda_function.lambda_handler(make_event("GET", "/items"))
+        self.assertEqual(res2["statusCode"], 500)
+        self.assertEqual(json.loads(res2["body"]), {"error": "Internal server error"})
+        self.assertNotIn("sensitive internal trace", res2["body"])
 
 
 if __name__ == "__main__":

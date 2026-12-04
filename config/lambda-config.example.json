@@ -1,0 +1,23 @@
+{
+  "functionName": "inventory-handler",
+  "runtime": "python3.12",
+  "architecture": "x86_64",
+  "handler": "lambda_function.lambda_handler",
+  "timeoutSeconds": 10,
+  "memorySizeMb": 128,
+  "roleName": "LabRole",
+  "environment": {
+    "BUCKET_NAME": "inventory-items-<aws-account-id>-us-east-1",
+    "ITEMS_PREFIX": "items/"
+  },
+  "functionUrl": {
+    "authType": "NONE",
+    "invokeMode": "BUFFERED",
+    "corsManagedInLambdaCode": true
+  },
+  "s3Bucket": {
+    "region": "us-east-1",
+    "blockPublicAccess": true,
+    "encryption": "AES256"
+  }
+}

@@ -2,6 +2,7 @@
 
 import base64
 import json
+import logging
 import os
 from typing import Any
 from urllib.parse import unquote
@@ -22,8 +23,12 @@ except ImportError:  # pragma: no cover - local unit tests inject a mock client
             self.operation_name = operation_name
 
 
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
 DEFAULT_BUCKET_NAME = "inventory-items-992382537395-us-east-1"
 DEFAULT_ITEMS_PREFIX = "items/"
+MAX_BODY_BYTES = 65536
 _CORS_HEADERS = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": "*",
@@ -76,17 +81,25 @@ def extract_method_and_path(event: dict[str, Any]) -> tuple[str, str]:
 
 
 def parse_json_body(event: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
-    """Parse and validate a JSON object request body."""
+    """Parse and validate a JSON object request body within MAX_BODY_BYTES."""
     raw_body = event.get("body")
     if raw_body is None or raw_body == "":
         return None, "Request body is required"
     if isinstance(raw_body, dict):
+        if len(json.dumps(raw_body).encode("utf-8")) > MAX_BODY_BYTES:
+            return None, "Request body too large"
         return raw_body, None
     if event.get("isBase64Encoded"):
         try:
-            raw_body = base64.b64decode(raw_body).decode("utf-8")
+            raw_bytes = base64.b64decode(raw_body)
+            if len(raw_bytes) > MAX_BODY_BYTES:
+                return None, "Request body too large"
+            raw_body = raw_bytes.decode("utf-8")
         except Exception:
             return None, "Invalid base64-encoded request body"
+    elif isinstance(raw_body, str) and len(raw_body.encode("utf-8")) > MAX_BODY_BYTES:
+        return None, "Request body too large"
+
     try:
         parsed = json.loads(raw_body)
     except (TypeError, json.JSONDecodeError):
@@ -101,7 +114,13 @@ def _is_valid_non_negative_int(value: Any) -> bool:
 
 
 def _is_valid_item_id(item_id: str) -> bool:
-    return bool(item_id) and "/" not in item_id and "\\" not in item_id and ".." not in item_id
+    if not item_id or len(item_id) > 128:
+        return False
+    if "/" in item_id or "\\" in item_id or ".." in item_id:
+        return False
+    if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in item_id):
+        return False
+    return True
 
 
 def _item_key(item_id: str) -> str:
@@ -161,6 +180,7 @@ def handle_create_item(event: dict[str, Any], s3: Any, bucket: str) -> dict[str,
         "location": location.strip(),
     }
     _write_item_to_s3(s3, bucket, _item_key(item["itemId"]), item)
+    logger.info("Created item %s", item["itemId"])
     return response(201, item)
 
 
@@ -249,6 +269,7 @@ def handle_update_item(item_id: str, event: dict[str, Any], s3: Any, bucket: str
 
     item.update(updates)
     _write_item_to_s3(s3, bucket, key, item)
+    logger.info("Updated item %s", item_id)
     return response(200, item)
 
 
@@ -263,53 +284,65 @@ def handle_delete_item(item_id: str, s3: Any, bucket: str) -> dict[str, Any]:
         raise
 
     s3.delete_object(Bucket=bucket, Key=key)
+    logger.info("Deleted item %s", item_id)
     return response(200, {"deleted": True, "itemId": item_id})
+
+
+def _health_payload() -> dict[str, Any]:
+    return {
+        "service": "Serverless Inventory API",
+        "storage": "Amazon S3",
+        "status": "ok",
+        "endpoints": [
+            "GET /health",
+            "POST /items",
+            "GET /items",
+            "GET /items/{id}",
+            "PUT /items/{id}",
+            "DELETE /items/{id}",
+        ],
+    }
 
 
 def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
     """Main AWS Lambda entry point for inventory CRUD requests."""
     method, path = extract_method_and_path(event)
+    logger.info("Incoming request: %s %s", method, path)
 
     if method == "OPTIONS":
         return response(204, None)
 
-    if method == "GET" and path == "/":
-        return response(
-            200,
-            {
-                "service": "Serverless Inventory API",
-                "storage": "Amazon S3",
-                "status": "ok",
-                "endpoints": [
-                    "POST /items",
-                    "GET /items",
-                    "GET /items/{id}",
-                    "PUT /items/{id}",
-                    "DELETE /items/{id}",
-                ],
-            },
-        )
+    if method == "GET" and path in ("/", "/health"):
+        return response(200, _health_payload())
 
-    s3 = get_s3_client()
-    bucket = get_bucket_name()
+    try:
+        s3 = get_s3_client()
+        bucket = get_bucket_name()
 
-    if path == "/items":
-        if method == "POST":
-            return handle_create_item(event, s3, bucket)
-        if method == "GET":
-            return handle_list_items(s3, bucket)
-
-    if path.startswith("/items/"):
-        raw_id = path[len("/items/") :]
-        if raw_id and "/" not in raw_id:
-            item_id = unquote(raw_id)
-            if not _is_valid_item_id(item_id):
-                return response(400, {"error": "Invalid itemId"})
+        if path == "/items":
+            if method == "POST":
+                return handle_create_item(event, s3, bucket)
             if method == "GET":
-                return handle_get_item(item_id, s3, bucket)
-            if method == "PUT":
-                return handle_update_item(item_id, event, s3, bucket)
-            if method == "DELETE":
-                return handle_delete_item(item_id, s3, bucket)
+                return handle_list_items(s3, bucket)
 
-    return response(404, {"error": "Route not found", "method": method, "path": path})
+        if path.startswith("/items/"):
+            raw_id = path[len("/items/") :]
+            if raw_id and "/" not in raw_id:
+                item_id = unquote(raw_id)
+                if not _is_valid_item_id(item_id):
+                    return response(400, {"error": "Invalid itemId"})
+                if method == "GET":
+                    return handle_get_item(item_id, s3, bucket)
+                if method == "PUT":
+                    return handle_update_item(item_id, event, s3, bucket)
+                if method == "DELETE":
+                    return handle_delete_item(item_id, s3, bucket)
+
+        return response(404, {"error": "Route not found", "method": method, "path": path})
+    except ClientError as exc:
+        error_code = str((getattr(exc, "response", {}) or {}).get("Error", {}).get("Code", "StorageError"))
+        logger.exception("S3 storage backend failure (%s) on %s %s", error_code, method, path)
+        return response(500, {"error": "Storage backend unavailable", "code": error_code})
+    except Exception:
+        logger.exception("Unhandled error on %s %s", method, path)
+        return response(500, {"error": "Internal server error"})

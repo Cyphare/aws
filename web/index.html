@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serverless Inventory API — Live Demo Console</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0369a1;
+      --danger: #b91c1c;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; padding: 24px; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    p.sub { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input[type="text"], input[type="number"] {
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem;
+    }
+    input.url { flex: 1; min-width: 280px; }
+    button {
+      padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;
+      background: var(--accent); color: #fff; font-weight: 600; font-size: 0.88rem;
+    }
+    button.secondary { background: #475569; }
+    button.danger { background: var(--danger); }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    pre {
+      margin: 0; background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
+      overflow-x: auto; font-size: 0.83rem; line-height: 1.4;
+    }
+    .status-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .ok { background: #dcfce7; color: var(--ok); }
+    .err { background: #fee2e2; color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Serverless Inventory API — Live Demo</h1>
+      <p class="sub">AWS Lambda Function URL + Amazon S3 (Track C: Serverless)</p>
+      <div class="row" style="margin-top: 12px;">
+        <input id="apiUrl" class="url" type="text" placeholder="https://<your-id>.lambda-url.us-east-1.on.aws" />
+        <button onclick="checkHealth()">Health Check</button>
+        <button class="secondary" onclick="loadItems()">Refresh Items</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Add New Item (POST /items)</h2>
+      <div class="row">
+        <input id="itemName" type="text" placeholder="Item name (e.g. Oscilloscope)" style="flex:2; min-width:180px;" />
+        <input id="itemStock" type="number" min="0" value="1" placeholder="Stock" style="width:90px;" />
+        <input id="itemLocation" type="text" placeholder="Location (e.g. Lab A - Rack 2)" style="flex:1.5; min-width:160px;" />
+        <button onclick="createItem()">Add Item</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content: space-between;">
+        <h2 style="margin:0;">Stored Inventory Items</h2>
+        <span id="statusBadge" class="status-pill ok">Ready</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Item ID</th>
+            <th>Name</th>
+            <th>Stock</th>
+            <th>Location</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody">
+          <tr><td colspan="5" style="color:#64748b;">Paste your Function URL above and click Refresh Items.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Last API Response</h2>
+      <pre id="rawOutput">{}</pre>
+    </div>
+  </div>
+
+  <script>
+    const urlInput = document.getElementById("apiUrl");
+    urlInput.value = localStorage.getItem("inventoryApiUrl") || "";
+    urlInput.addEventListener("change", () => localStorage.setItem("inventoryApiUrl", baseUrl()));
+
+    function baseUrl() {
+      return urlInput.value.trim().replace(/\/+$/, "");
+    }
+
+    function showOutput(status, payload) {
+      const badge = document.getElementById("statusBadge");
+      badge.textContent = `HTTP ${status}`;
+      badge.className = "status-pill " + (status >= 200 && status < 300 ? "ok" : "err");
+      document.getElementById("rawOutput").textContent = JSON.stringify(payload, null, 2);
+    }
+
+    async function callApi(method, path, body) {
+      const base = baseUrl();
+      if (!base) { alert("Please paste your Lambda Function URL first."); return null; }
+      localStorage.setItem("inventoryApiUrl", base);
+      const opts = { method, headers: {} };
+      if (body !== undefined) {
+        opts.headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(`${base}${path}`, opts);
+      const text = await res.text();
+      let data = text;
+      try { data = text ? JSON.parse(text) : {}; } catch (_) {}
+      showOutput(res.status, data);
+      return { status: res.status, data };
+    }
+
+    async function checkHealth() {
+      await callApi("GET", "/health");
+    }
+
+    async function loadItems() {
+      const res = await callApi("GET", "/items");
+      if (!res || res.status !== 200) return;
+      const tbody = document.getElementById("itemsBody");
+      const items = res.data.items || [];
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:#64748b;">No items in S3 bucket yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = "";
+      for (const item of items) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><code>${item.itemId}</code></td>
+          <td>${escapeHtml(item.name)}</td>
+          <td><input type="number" min="0" value="${item.stock}" id="stk-${item.itemId}" style="width:72px;" /></td>
+          <td><input type="text" value="${escapeHtml(item.location || "")}" id="loc-${item.itemId}" style="width:150px;" /></td>
+          <td>
+            <button onclick="updateItem('${item.itemId}')">Save</button>
+            <button class="danger" onclick="deleteItem('${item.itemId}')">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function createItem() {
+      const name = document.getElementById("itemName").value;
+      const stock = Number(document.getElementById("itemStock").value);
+      const location = document.getElementById("itemLocation").value;
+      const res = await callApi("POST", "/items", { name, stock, location });
+      if (res && res.status === 201) {
+        document.getElementById("itemName").value = "";
+        await loadItems();
+      }
+    }
+
+    async function updateItem(id) {
+      const stock = Number(document.getElementById(`stk-${id}`).value);
+      const location = document.getElementById(`loc-${id}`).value;
+      const res = await callApi("PUT", `/items/${encodeURIComponent(id)}`, { stock, location });
+      if (res && res.status === 200) await loadItems();
+    }
+
+    async function deleteItem(id) {
+      const res = await callApi("DELETE", `/items/${encodeURIComponent(id)}`);
+      if (res && res.status === 200) await loadItems();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    }
+  </script>
+</body>
+</html>
