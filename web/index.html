@@ -3,186 +3,875 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Serverless Inventory API — Live Demo Console</title>
+  <title>Lab Inventory</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
       --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #0369a1;
+      --border-strong: #94a3b8;
+      --text: #111827;
+      --text-secondary: #374151;
+      --text-muted: #4b5563;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
       --danger: #b91c1c;
-      --ok: #15803d;
+      --danger-hover: #991b1b;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --wait-bg: #dbeafe;
+      --wait-text: #1e40af;
+      --radius: 10px;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; padding: 24px; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 16px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
-    h1 { margin: 0 0 6px; font-size: 1.35rem; }
-    h2 { margin: 0 0 12px; font-size: 1.05rem; }
-    p.sub { margin: 0; color: var(--muted); font-size: 0.9rem; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    input[type="text"], input[type="number"] {
-      padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.92rem;
+
+    * {
+      box-sizing: border-box;
     }
-    input.url { flex: 1; min-width: 280px; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 40px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    header.card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .badge.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge.err {
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .badge.wait {
+      background: var(--wait-bg);
+      color: var(--wait-text);
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .metric-chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .metric-chip strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="url"],
+    input[type="search"] {
+      width: 100%;
+      height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
     button {
-      padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;
-      background: var(--accent); color: #fff; font-weight: 600; font-size: 0.88rem;
+      height: 40px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.925rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.12s ease;
     }
-    button.secondary { background: #475569; }
-    button.danger { background: var(--danger); }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
-    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px 6px; text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
-    pre {
-      margin: 0; background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
-      overflow-x: auto; font-size: 0.83rem; line-height: 1.4;
+
+    button:hover:not(:disabled) {
+      background: var(--primary-hover);
     }
-    .status-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
-    .ok { background: #dcfce7; color: var(--ok); }
-    .err { background: #fee2e2; color: var(--danger); }
+
+    button.secondary {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+    }
+
+    button.compact {
+      height: 36px;
+      padding: 0 12px;
+      font-size: 0.875rem;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input:focus-visible,
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .endpoint-bar {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .endpoint-bar[hidden] {
+      display: none;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 2fr 110px 1.6fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-top: 14px;
+    }
+
+    .feedback {
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.925rem;
+      font-weight: 600;
+    }
+
+    .feedback[hidden] {
+      display: none;
+    }
+
+    .feedback.ok {
+      background: var(--ok-bg);
+      border-color: #86efac;
+      color: var(--ok-text);
+    }
+
+    .feedback.err {
+      background: var(--err-bg);
+      border-color: #fca5a5;
+      color: var(--err-text);
+    }
+
+    .table-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      width: 260px;
+      max-width: 100%;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .item-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .item-location {
+      color: var(--text-secondary);
+    }
+
+    .stock-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stock-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .stock-value {
+      min-width: 32px;
+      text-align: center;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .actions-cell {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .empty-row td {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--text-muted);
+    }
+
+    .inline-edit-input {
+      height: 36px !important;
+      font-size: 0.9rem !important;
+    }
+
+    details.log-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    details.log-card summary {
+      padding: 14px 20px;
+      font-weight: 600;
+      font-size: 0.925rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.log-card summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.log-card pre {
+      margin: 0;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: #111827;
+      color: #f9fafb;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      overflow-x: auto;
+    }
+
+    @media (max-width: 720px) {
+      .add-form {
+        grid-template-columns: 1fr;
+      }
+
+      .endpoint-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .search-box {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <h1>Serverless Inventory API — Live Demo</h1>
-      <p class="sub">AWS Lambda Function URL + Amazon S3 (Track C: Serverless)</p>
-      <div class="row" style="margin-top: 12px;">
-        <input id="apiUrl" class="url" type="text" placeholder="https://<your-id>.lambda-url.us-east-1.on.aws" />
-        <button onclick="checkHealth()">Health Check</button>
-        <button class="secondary" onclick="loadItems()">Refresh Items</button>
+  <div class="container">
+    <header class="card">
+      <div class="brand-group">
+        <h1>Lab Inventory</h1>
+        <span id="connBadge" class="badge wait">Loading</span>
       </div>
-    </div>
-
-    <div class="card">
-      <h2>Add New Item (POST /items)</h2>
-      <div class="row">
-        <input id="itemName" type="text" placeholder="Item name (e.g. Oscilloscope)" style="flex:2; min-width:180px;" />
-        <input id="itemStock" type="number" min="0" value="1" placeholder="Stock" style="width:90px;" />
-        <input id="itemLocation" type="text" placeholder="Location (e.g. Lab A - Rack 2)" style="flex:1.5; min-width:160px;" />
-        <button onclick="createItem()">Add Item</button>
+      <div class="header-right">
+        <div class="metric-chip">Items: <strong id="itemCount">0</strong></div>
+        <div class="metric-chip">Total Units: <strong id="unitCount">0</strong></div>
+        <button type="button" class="secondary compact" id="refreshBtn">Refresh</button>
+        <button type="button" class="secondary compact" id="endpointToggleBtn" aria-expanded="false" aria-controls="endpointPanel">Endpoint</button>
       </div>
-    </div>
+    </header>
 
-    <div class="card">
-      <div class="row" style="justify-content: space-between;">
-        <h2 style="margin:0;">Stored Inventory Items</h2>
-        <span id="statusBadge" class="status-pill ok">Ready</span>
+    <section id="endpointPanel" class="card endpoint-bar" aria-label="API connection settings" hidden>
+      <div>
+        <label for="apiUrl">API URL</label>
+        <input id="apiUrl" type="url" placeholder="https://your-url.lambda-url.us-east-1.on.aws" />
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Item ID</th>
-            <th>Name</th>
-            <th>Stock</th>
-            <th>Location</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="itemsBody">
-          <tr><td colspan="5" style="color:#64748b;">Paste your Function URL above and click Refresh Items.</td></tr>
-        </tbody>
-      </table>
-    </div>
+      <button type="button" id="connectBtn">Connect</button>
+      <button type="button" class="secondary" id="resetUrlBtn">Reset</button>
+    </section>
 
-    <div class="card">
-      <h2>Last API Response</h2>
-      <pre id="rawOutput">{}</pre>
-    </div>
+    <div id="feedbackBanner" class="feedback" role="status" aria-live="polite" hidden></div>
+
+    <main class="container">
+      <section class="card" aria-labelledby="addHeading">
+        <h2 id="addHeading">Add Item</h2>
+        <form id="addForm" class="add-form">
+          <div>
+            <label for="itemName">Name</label>
+            <input id="itemName" type="text" required placeholder="Oscilloscope" />
+          </div>
+          <div>
+            <label for="itemStock">Stock</label>
+            <input id="itemStock" type="number" min="0" step="1" value="1" required />
+          </div>
+          <div>
+            <label for="itemLocation">Location</label>
+            <input id="itemLocation" type="text" placeholder="Lab A, Bench 5" />
+          </div>
+          <button type="submit" id="addBtn">Add Item</button>
+        </form>
+      </section>
+
+      <section class="card" aria-labelledby="itemsHeading">
+        <div class="table-header">
+          <h2 id="itemsHeading">Items</h2>
+          <div class="search-box">
+            <label for="searchInput" class="sr-only">Search items</label>
+            <input id="searchInput" type="search" placeholder="Search items" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Location</th>
+                <th scope="col">Stock</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody">
+              <tr class="empty-row"><td colspan="4">Loading items...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <details class="card log-card">
+      <summary>
+        <span>Request Log</span>
+        <span id="logStatus">Idle</span>
+      </summary>
+      <pre id="rawOutput">No requests sent yet.</pre>
+    </details>
   </div>
 
   <script>
-    const urlInput = document.getElementById("apiUrl");
-    urlInput.value = localStorage.getItem("inventoryApiUrl") || "";
-    urlInput.addEventListener("change", () => localStorage.setItem("inventoryApiUrl", baseUrl()));
+    const DEFAULT_API_URL = "https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws";
+    const STORAGE_KEY = "inventoryApiUrl";
 
-    function baseUrl() {
-      return urlInput.value.trim().replace(/\/+$/, "");
+    const apiUrlInput = document.getElementById("apiUrl");
+    const endpointPanel = document.getElementById("endpointPanel");
+    const endpointToggleBtn = document.getElementById("endpointToggleBtn");
+    const connBadge = document.getElementById("connBadge");
+    const itemCountEl = document.getElementById("itemCount");
+    const unitCountEl = document.getElementById("unitCount");
+    const feedbackBanner = document.getElementById("feedbackBanner");
+    const searchInput = document.getElementById("searchInput");
+    const itemsBody = document.getElementById("itemsBody");
+    const logStatus = document.getElementById("logStatus");
+    const rawOutput = document.getElementById("rawOutput");
+
+    let itemsCache = [];
+    let editingId = null;
+    let deletingId = null;
+    let busy = false;
+
+    function getBaseUrl() {
+      return apiUrlInput.value.trim().replace(/\/+$/, "");
     }
 
-    function showOutput(status, payload) {
-      const badge = document.getElementById("statusBadge");
-      badge.textContent = `HTTP ${status}`;
-      badge.className = "status-pill " + (status >= 200 && status < 300 ? "ok" : "err");
-      document.getElementById("rawOutput").textContent = JSON.stringify(payload, null, 2);
+    function setConnectionState(kind, label) {
+      connBadge.className = "badge " + kind;
+      connBadge.textContent = label;
+    }
+
+    function showFeedback(kind, message) {
+      if (!message) {
+        feedbackBanner.hidden = true;
+        return;
+      }
+      feedbackBanner.className = "feedback " + kind;
+      feedbackBanner.textContent = message;
+      feedbackBanner.hidden = false;
+    }
+
+    function toggleEndpointPanel(forceOpen) {
+      const open = typeof forceOpen === "boolean" ? forceOpen : endpointPanel.hidden;
+      endpointPanel.hidden = !open;
+      endpointToggleBtn.setAttribute("aria-expanded", String(open));
+    }
+
+    function recordLog(method, path, status, payload) {
+      const stamp = new Date().toLocaleTimeString();
+      logStatus.textContent = `${method} ${path} (${status})`;
+      rawOutput.textContent = `${stamp} ${method} ${path} -> HTTP ${status}\n${JSON.stringify(payload, null, 2)}`;
     }
 
     async function callApi(method, path, body) {
-      const base = baseUrl();
-      if (!base) { alert("Please paste your Lambda Function URL first."); return null; }
-      localStorage.setItem("inventoryApiUrl", base);
+      const base = getBaseUrl();
+      if (!base) {
+        setConnectionState("err", "Offline");
+        toggleEndpointPanel(true);
+        showFeedback("err", "Enter an API URL to connect.");
+        return null;
+      }
+
+      localStorage.setItem(STORAGE_KEY, base);
       const opts = { method, headers: {} };
       if (body !== undefined) {
         opts.headers["Content-Type"] = "application/json";
         opts.body = JSON.stringify(body);
       }
-      const res = await fetch(`${base}${path}`, opts);
-      const text = await res.text();
-      let data = text;
-      try { data = text ? JSON.parse(text) : {}; } catch (_) {}
-      showOutput(res.status, data);
-      return { status: res.status, data };
+
+      try {
+        const res = await fetch(`${base}${path}`, opts);
+        const text = await res.text();
+        let data = {};
+        try {
+          data = text ? JSON.parse(text) : {};
+        } catch (_) {
+          data = { raw: text };
+        }
+        recordLog(method, path, res.status, data);
+        if (res.status >= 500) {
+          setConnectionState("err", "Backend Error");
+        } else {
+          setConnectionState("ok", "Connected");
+        }
+        return { status: res.status, data };
+      } catch (err) {
+        setConnectionState("err", "Offline");
+        recordLog(method, path, "NETWORK", { error: String(err) });
+        showFeedback("err", "Unable to reach the API endpoint.");
+        toggleEndpointPanel(true);
+        return null;
+      }
     }
 
-    async function checkHealth() {
-      await callApi("GET", "/health");
+    function updateMetrics(items) {
+      itemCountEl.textContent = String(items.length);
+      const totalUnits = items.reduce((sum, item) => sum + (Number(item.stock) || 0), 0);
+      unitCountEl.textContent = String(totalUnits);
     }
 
-    async function loadItems() {
-      const res = await callApi("GET", "/items");
-      if (!res || res.status !== 200) return;
-      const tbody = document.getElementById("itemsBody");
-      const items = res.data.items || [];
-      if (!items.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="color:#64748b;">No items in S3 bucket yet.</td></tr>';
+    function renderItems() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = itemsCache.filter((item) => {
+        if (!query) return true;
+        return (
+          String(item.name || "").toLowerCase().includes(query) ||
+          String(item.location || "").toLowerCase().includes(query) ||
+          String(item.itemId || "").toLowerCase().includes(query)
+        );
+      });
+
+      itemsBody.innerHTML = "";
+      if (!filtered.length) {
+        const tr = document.createElement("tr");
+        tr.className = "empty-row";
+        const td = document.createElement("td");
+        td.colSpan = 4;
+        td.textContent = itemsCache.length ? "No matching items." : "No items yet.";
+        tr.appendChild(td);
+        itemsBody.appendChild(tr);
         return;
       }
-      tbody.innerHTML = "";
-      for (const item of items) {
+
+      for (const item of filtered) {
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><code>${item.itemId}</code></td>
-          <td>${escapeHtml(item.name)}</td>
-          <td><input type="number" min="0" value="${item.stock}" id="stk-${item.itemId}" style="width:72px;" /></td>
-          <td><input type="text" value="${escapeHtml(item.location || "")}" id="loc-${item.itemId}" style="width:150px;" /></td>
-          <td>
-            <button onclick="updateItem('${item.itemId}')">Save</button>
-            <button class="danger" onclick="deleteItem('${item.itemId}')">Delete</button>
-          </td>
-        `;
-        tbody.appendChild(tr);
+
+        if (editingId === item.itemId) {
+          const tdName = document.createElement("td");
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.className = "inline-edit-input";
+          nameInput.value = item.name || "";
+          nameInput.setAttribute("aria-label", "Edit item name");
+          tdName.appendChild(nameInput);
+
+          const tdLoc = document.createElement("td");
+          const locInput = document.createElement("input");
+          locInput.type = "text";
+          locInput.className = "inline-edit-input";
+          locInput.value = item.location || "";
+          locInput.setAttribute("aria-label", "Edit item location");
+          tdLoc.appendChild(locInput);
+
+          const tdStock = document.createElement("td");
+          const stkInput = document.createElement("input");
+          stkInput.type = "number";
+          stkInput.min = "0";
+          stkInput.step = "1";
+          stkInput.className = "inline-edit-input";
+          stkInput.style.width = "88px";
+          stkInput.value = String(item.stock ?? 0);
+          stkInput.setAttribute("aria-label", "Edit stock quantity");
+          tdStock.appendChild(stkInput);
+
+          const tdAct = document.createElement("td");
+          tdAct.className = "actions-cell";
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "compact";
+          saveBtn.textContent = "Save";
+          saveBtn.addEventListener("click", () => {
+            saveEdit(item.itemId, nameInput.value, stkInput.value, locInput.value);
+          });
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "secondary compact";
+          cancelBtn.textContent = "Cancel";
+          cancelBtn.addEventListener("click", () => {
+            editingId = null;
+            renderItems();
+          });
+
+          tdAct.appendChild(saveBtn);
+          tdAct.appendChild(cancelBtn);
+          tr.append(tdName, tdLoc, tdStock, tdAct);
+          itemsBody.appendChild(tr);
+          continue;
+        }
+
+        const tdName = document.createElement("td");
+        tdName.className = "item-name";
+        tdName.textContent = item.name || "";
+
+        const tdLoc = document.createElement("td");
+        tdLoc.className = "item-location";
+        tdLoc.textContent = item.location || "Unassigned";
+
+        const tdStock = document.createElement("td");
+        const stepper = document.createElement("div");
+        stepper.className = "stock-control";
+
+        const decBtn = document.createElement("button");
+        decBtn.type = "button";
+        decBtn.className = "secondary stock-btn";
+        decBtn.textContent = "-";
+        decBtn.setAttribute("aria-label", `Decrease stock for ${item.name}`);
+        decBtn.disabled = Number(item.stock) <= 0 || busy;
+        decBtn.addEventListener("click", () => changeStock(item, -1));
+
+        const valSpan = document.createElement("span");
+        valSpan.className = "stock-value";
+        valSpan.textContent = String(item.stock ?? 0);
+
+        const incBtn = document.createElement("button");
+        incBtn.type = "button";
+        incBtn.className = "secondary stock-btn";
+        incBtn.textContent = "+";
+        incBtn.setAttribute("aria-label", `Increase stock for ${item.name}`);
+        incBtn.disabled = busy;
+        incBtn.addEventListener("click", () => changeStock(item, 1));
+
+        stepper.append(decBtn, valSpan, incBtn);
+        tdStock.appendChild(stepper);
+
+        const tdAct = document.createElement("td");
+        tdAct.className = "actions-cell";
+
+        if (deletingId === item.itemId) {
+          const confirmBtn = document.createElement("button");
+          confirmBtn.type = "button";
+          confirmBtn.className = "danger compact";
+          confirmBtn.textContent = "Confirm";
+          confirmBtn.addEventListener("click", () => deleteItem(item.itemId, item.name));
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "secondary compact";
+          cancelBtn.textContent = "Cancel";
+          cancelBtn.addEventListener("click", () => {
+            deletingId = null;
+            renderItems();
+          });
+          tdAct.append(confirmBtn, cancelBtn);
+        } else {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "secondary compact";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => {
+            deletingId = null;
+            editingId = item.itemId;
+            renderItems();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "secondary compact";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => {
+            editingId = null;
+            deletingId = item.itemId;
+            renderItems();
+          });
+          tdAct.append(editBtn, delBtn);
+        }
+
+        tr.append(tdName, tdLoc, tdStock, tdAct);
+        itemsBody.appendChild(tr);
       }
     }
 
-    async function createItem() {
-      const name = document.getElementById("itemName").value;
-      const stock = Number(document.getElementById("itemStock").value);
-      const location = document.getElementById("itemLocation").value;
+    async function loadItems(quiet = false) {
+      setConnectionState("wait", "Loading");
+      const res = await callApi("GET", "/items");
+      if (!res) return;
+      if (res.status !== 200) {
+        showFeedback("err", res.data.error || `Failed to load items (${res.status}).`);
+        return;
+      }
+      itemsCache = Array.isArray(res.data.items) ? res.data.items : [];
+      itemsCache.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+      updateMetrics(itemsCache);
+      renderItems();
+      if (!quiet) {
+        showFeedback("ok", "Inventory refreshed.");
+      }
+    }
+
+    async function changeStock(item, delta) {
+      const nextStock = Number(item.stock || 0) + delta;
+      if (nextStock < 0 || busy) return;
+      busy = true;
+      renderItems();
+      const res = await callApi("PUT", `/items/${encodeURIComponent(item.itemId)}`, { stock: nextStock });
+      busy = false;
+      if (res && res.status === 200) {
+        showFeedback("ok", `Updated ${item.name} stock to ${nextStock}.`);
+        await loadItems(true);
+      } else if (res) {
+        showFeedback("err", res.data.error || "Unable to update stock.");
+        renderItems();
+      } else {
+        renderItems();
+      }
+    }
+
+    async function saveEdit(id, rawName, rawStock, rawLocation) {
+      const name = rawName.trim();
+      const stock = Number(rawStock);
+      const location = rawLocation.trim();
+      if (!name) {
+        showFeedback("err", "Name is required.");
+        return;
+      }
+      if (!Number.isInteger(stock) || stock < 0) {
+        showFeedback("err", "Stock must be a whole number of 0 or more.");
+        return;
+      }
+      const res = await callApi("PUT", `/items/${encodeURIComponent(id)}`, { name, stock, location });
+      if (res && res.status === 200) {
+        editingId = null;
+        showFeedback("ok", `Saved changes to ${name}.`);
+        await loadItems(true);
+      } else if (res) {
+        showFeedback("err", res.data.error || "Unable to save item.");
+      }
+    }
+
+    async function deleteItem(id, name) {
+      const res = await callApi("DELETE", `/items/${encodeURIComponent(id)}`);
+      if (res && res.status === 200) {
+        deletingId = null;
+        showFeedback("ok", `Deleted ${name}.`);
+        await loadItems(true);
+      } else if (res) {
+        showFeedback("err", res.data.error || "Unable to delete item.");
+      }
+    }
+
+    document.getElementById("addForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const nameInput = document.getElementById("itemName");
+      const stockInput = document.getElementById("itemStock");
+      const locInput = document.getElementById("itemLocation");
+
+      const name = nameInput.value.trim();
+      const stock = Number(stockInput.value);
+      const location = locInput.value.trim();
+
+      if (!name) {
+        showFeedback("err", "Name is required.");
+        nameInput.focus();
+        return;
+      }
+      if (!Number.isInteger(stock) || stock < 0) {
+        showFeedback("err", "Stock must be a whole number of 0 or more.");
+        stockInput.focus();
+        return;
+      }
+
       const res = await callApi("POST", "/items", { name, stock, location });
       if (res && res.status === 201) {
-        document.getElementById("itemName").value = "";
-        await loadItems();
+        nameInput.value = "";
+        stockInput.value = "1";
+        locInput.value = "";
+        showFeedback("ok", `Added ${name}.`);
+        await loadItems(true);
+      } else if (res) {
+        showFeedback("err", res.data.error || "Unable to add item.");
       }
-    }
+    });
 
-    async function updateItem(id) {
-      const stock = Number(document.getElementById(`stk-${id}`).value);
-      const location = document.getElementById(`loc-${id}`).value;
-      const res = await callApi("PUT", `/items/${encodeURIComponent(id)}`, { stock, location });
-      if (res && res.status === 200) await loadItems();
-    }
+    document.getElementById("refreshBtn").addEventListener("click", () => loadItems(false));
+    endpointToggleBtn.addEventListener("click", () => toggleEndpointPanel());
 
-    async function deleteItem(id) {
-      const res = await callApi("DELETE", `/items/${encodeURIComponent(id)}`);
-      if (res && res.status === 200) await loadItems();
-    }
+    document.getElementById("connectBtn").addEventListener("click", async () => {
+      const health = await callApi("GET", "/health");
+      if (health && health.status === 200) {
+        toggleEndpointPanel(false);
+        await loadItems(true);
+        showFeedback("ok", "Connected to API.");
+      } else if (health) {
+        showFeedback("err", health.data.error || `Health check returned ${health.status}.`);
+      }
+    });
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
-    }
+    document.getElementById("resetUrlBtn").addEventListener("click", async () => {
+      apiUrlInput.value = DEFAULT_API_URL;
+      localStorage.setItem(STORAGE_KEY, DEFAULT_API_URL);
+      toggleEndpointPanel(false);
+      await loadItems(false);
+    });
+
+    searchInput.addEventListener("input", renderItems);
+
+    apiUrlInput.value = localStorage.getItem(STORAGE_KEY) || DEFAULT_API_URL;
+    loadItems(true);
   </script>
 </body>
 </html>
