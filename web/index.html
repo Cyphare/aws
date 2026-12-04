@@ -260,7 +260,7 @@
 
     .app-body {
       position: relative;
-      padding: 12px 28px 84px;
+      padding: 12px 28px 28px;
       display: grid;
       gap: 16px;
     }
@@ -565,29 +565,6 @@
       font-weight: 600;
     }
 
-    .fab-btn {
-      position: absolute;
-      right: 28px;
-      bottom: 20px;
-      width: 52px;
-      height: 52px;
-      border: none;
-      border-radius: 999px;
-      background: linear-gradient(135deg, var(--coral-a) 0%, var(--coral-b) 100%);
-      color: #ffffff;
-      box-shadow: 0 10px 22px rgba(216, 36, 88, 0.36);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.14s ease, filter 0.14s ease;
-    }
-
-    .fab-btn:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.06);
-    }
-
     .log-wrap {
       border-top: 1px solid var(--line);
       background: #f8fbff;
@@ -627,7 +604,7 @@
       }
 
       .app-body {
-        padding: 10px 18px 84px;
+        padding: 10px 18px 24px;
       }
 
       .add-grid,
@@ -758,13 +735,6 @@
       <div id="itemsList" class="items-list" role="list">
         <div class="empty-card">Loading items...</div>
       </div>
-
-      <button type="button" class="fab-btn" id="fabAddBtn" aria-label="Add item" aria-expanded="false" aria-controls="addSheet">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-      </button>
     </main>
 
     <details class="log-wrap">
@@ -785,7 +755,6 @@
     const endpointToggleBtn = document.getElementById("endpointToggleBtn");
     const addSheet = document.getElementById("addSheet");
     const headerAddBtn = document.getElementById("headerAddBtn");
-    const fabAddBtn = document.getElementById("fabAddBtn");
     const feedbackBanner = document.getElementById("feedbackBanner");
     const searchInput = document.getElementById("searchInput");
     const locationFilter = document.getElementById("locationFilter");
@@ -824,7 +793,6 @@
       const open = typeof forceOpen === "boolean" ? forceOpen : addSheet.hidden;
       addSheet.hidden = !open;
       headerAddBtn.setAttribute("aria-expanded", String(open));
-      fabAddBtn.setAttribute("aria-expanded", String(open));
       if (open) {
         document.getElementById("itemName").focus();
       }
@@ -1219,7 +1187,6 @@
     document.getElementById("refreshBtn").addEventListener("click", () => loadItems(false));
     endpointToggleBtn.addEventListener("click", () => toggleEndpointPanel());
     headerAddBtn.addEventListener("click", () => toggleAddSheet());
-    fabAddBtn.addEventListener("click", () => toggleAddSheet(true));
     document.getElementById("cancelAddBtn").addEventListener("click", () => toggleAddSheet(false));
 
     document.getElementById("connectBtn").addEventListener("click", async () => {
