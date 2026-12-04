@@ -1,8 +1,8 @@
-# AWS Deployment & Verification Evidence
+# AWS Deployment & Evaluation Evidence
 
-**Project:** Serverless Inventory API (Week 12 — Track C: Serverless)  
+**Project:** Serverless Inventory API (Track C: Serverless)  
 **Author:** Arnold Gavrael Bonardo Situmorang – `24/539797/TK/59872`  
-**Verification Date:** November 26, 2026 (`UTC+07:00`)
+**Verification Date:** December 4, 2026 (`UTC+07:00`)
 
 ---
 
@@ -10,78 +10,59 @@
 
 | Item | Verified Value |
 |---|---|
-| **AWS Account ID** | `9923-8253-7395` |
+| **AWS Account ID** | `5332-6739-2502` |
 | **AWS Region** | `us-east-1` (US East — N. Virginia) |
-| **Federated Sandbox Role** | `arn:aws:sts::992382537395:assumed-role/voclabs/user5712485=arnoldgavraelbonardo@mail.ugm.ac.id` |
-| **Live Public HTTPS Endpoint** | `https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws/` |
+| **Federated Sandbox Role** | `voclabs/user5712485=arnoldgavraelbonardo@mail.ugm.ac.id` |
+| **Live Public HTTPS Endpoint** | `https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/` |
 | **Lambda Function** | `inventory-handler` (`Python 3.12`, `x86_64`) |
-| **Lambda Function ARN** | `arn:aws:lambda:us-east-1:992382537395:function:inventory-handler` |
-| **Amazon S3 Bucket** | `inventory-items-992382537395-us-east-1` (Private, SSE-S3) |
-| **Amazon S3 Bucket ARN** | `arn:aws:s3:::inventory-items-992382537395-us-east-1` |
-| **Lambda Execution Role** | `arn:aws:iam::992382537395:role/LabRole` |
+| **Lambda Function ARN** | `arn:aws:lambda:us-east-1:533267392502:function:inventory-handler` |
+| **Amazon S3 Bucket** | `inventory-items-533267392502-us-east-1` (Private, Versioning `Enabled`, SSE-S3) |
+| **Amazon S3 Bucket ARN** | `arn:aws:s3:::inventory-items-533267392502-us-east-1` |
+| **Lambda Execution Role** | `arn:aws:iam::533267392502:role/LabRole` |
 
 ---
 
-## 2. Sandbox Service Availability & Why Substitutions Were Made
+## 2. Sandbox Service Availability & Trade-offs
 
-During initial provisioning in the AWS Academy Cloud Foundations Sandbox (`Sandbox Lingkungan Hidup`), two services from the original design were explicitly blocked by IAM policies on `voclabs`:
+| Service | Status | Outcome / Trade-off |
+|---|---|---|
+| **API Gateway (HTTP API)** | **Denied** (`403`) | `apigateway:PUT` denied by sandbox IAM policy → replaced with **Lambda Function URL** (`AuthType: NONE`), keeping managed HTTPS with routing inside Python. |
+| **Amazon DynamoDB** | **Denied** (`400`) | `dynamodb:CreateTable` denied by sandbox IAM policy → replaced with private **Amazon S3** bucket storing `items/{itemId}.json` with Versioning & SSE-S3. |
+| **IAM Role Creation** | **Restricted** | `iam:CreateRole` denied → reused pre-provisioned **`LabRole`**. |
+| **Lambda + Function URL, S3, CloudWatch Logs** | **Available** | Provisioned and verified live in `us-east-1`. |
 
-| Service | Status | Exact Verified Outcome / Error | Architectural Decision |
-|---|---|---|---|
-| **API Gateway (HTTP API)** | **Unavailable** | HTTP `403`: `Access denied to apigateway:PUT` on `arn:aws:apigateway:us-east-1::/apis` (`no identity-based policy allows the action`). | Replaced with **Lambda Function URL** (`AuthType: NONE`) to preserve a managed HTTPS endpoint with Payload Format 2.0. |
-| **Amazon DynamoDB** | **Unavailable** | HTTP `400`: `not authorized to perform: dynamodb:CreateTable on resource: arn:aws:dynamodb:us-east-1:992382537395:table/InventoryItems because no identity-based policy allows the dynamodb:CreateTable action`. (`application-autoscaling:PutScalingPolicy` also denied.) | Replaced with **Amazon S3** storing one JSON document per item (`items/{itemId}.json`) in a private SSE-S3 bucket. |
-| **IAM Role Creation** | **Restricted** | `iam:CreateRole` unavailable; `iam:GetRole` on `voclabs` denied. | Reused pre-existing **`LabRole`** (`iam:PassRole` allowed). |
-| **AWS Lambda + Function URL** | **Available** | Created `inventory-handler` (`Python 3.12`), uploaded `.zip`, enabled Function URL (`AuthType: NONE`). | Core serverless compute and HTTPS entry point. |
-| **Amazon S3** | **Available** | Created private bucket `inventory-items-992382537395-us-east-1` and verified CRUD via `LabRole`. | Core serverless data store. |
-| **CloudWatch Logs** | **Available** | Execution log streams written automatically during Lambda tests. | Execution observability. |
-
----
-
-## 3. AWS Console Screenshots
-
-### 3.1 Denied Original Services (Why Substitutions Were Needed)
-
-- **DynamoDB `CreateTable` Access Denied:**  
-  ![DynamoDB CreateTable Access Denied](screenshots/01-dynamodb-access-denied.png)
-
-- **API Gateway `apigateway:PUT` Access Denied:**  
-  ![API Gateway Access Denied](screenshots/02-apigateway-access-denied.png)
-
-### 3.2 Provisioned Serverless Stack & IAM Role
-
-- **Amazon S3 Bucket (`inventory-items-992382537395-us-east-1`) Overview:**  
-  ![Amazon S3 Bucket Properties](screenshots/03-s3-bucket.png)
-
-- **AWS Lambda (`inventory-handler`) Overview & Live Function URL:**  
-  ![Lambda Function URL Overview](screenshots/04-lambda-function-url.png)
-
-- **IAM Execution Role (`LabRole`):**  
-  ![IAM LabRole Summary](screenshots/07-iam-labrole.png)
-
-### 3.3 Live Console Test & S3 Object Persistence
-
-- **AWS Lambda Console Test (`list-items` → `Succeeded`, `statusCode: 200`):**  
-  ![Lambda Console Test Execution Result](screenshots/05-lambda-console-test.png)
-
-- **Amazon S3 Objects Prefix (`items/826a9e49-8ea6-4606-a1e5-d962b2e98ab1.json`, `136.0 B`):**  
-  ![S3 Persisted Item Object](screenshots/06-s3-objects.png)
+- Sandbox denial screenshots: [`01-dynamodb-access-denied.png`](screenshots/01-dynamodb-access-denied.png), [`02-apigateway-access-denied.png`](screenshots/02-apigateway-access-denied.png).
+- Provisioned setup screenshots: [`03-s3-bucket.png`](screenshots/03-s3-bucket.png), [`04-lambda-function-url.png`](screenshots/04-lambda-function-url.png), [`07-iam-labrole.png`](screenshots/07-iam-labrole.png).
 
 ---
 
-## 4. Live HTTPS `curl.exe` Verification Summary
+## 3. Evaluation Evidence
 
-Executed via [`scripts/test_api.ps1`](../scripts/test_api.ps1) against `https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws`. Full verbatim HTTP responses are saved in [`evidence/curl-test-output.txt`](curl-test-output.txt).
+### 3.1 Functionality (API CRUD & Console Test)
+- **Lambda Console Test (`list-items`):** Returned `Executing function: succeeded`, `statusCode: 200`, `{"items": [], "count": 0}` ([`05-lambda-console-test.png`](screenshots/05-lambda-console-test.png)).
+- **Live HTTPS CRUD Suite (`scripts/test_api.ps1`):** All **11/11** checks passed against `https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/` — `GET /` (`200`), `GET /items` (`200`), `POST /items` x2 (`201`), invalid `POST /items` (`400`), `GET /items` (`200`), `PUT /items/{id}` (`200`), missing `PUT` (`404`), `DELETE /items/{id}` (`200`), missing `DELETE` (`404`), and final `GET /items` (`200`).
+- Verbatim log: [`curl-test-output.txt`](curl-test-output.txt) | Screenshot: [`08-curl-test-output.png`](screenshots/08-curl-test-output.png).
 
-| # | Test Case | Method & Path | Expected | Observed | Result Summary |
-|---|---|---|---|---|---|
-| 1 | Health check | `GET /` | `200` | `200` | `{"service":"Serverless Inventory API","storage":"Amazon S3","status":"ok",...}` |
-| 2 | Initial empty list | `GET /items` | `200` | `200` | `{"items": [], "count": 0}` |
-| 3 | Create item 1 | `POST /items` | `201` | `201` | Created `826a9e49-8ea6-4606-a1e5-d962b2e98ab1` (`Oscilloscope Tektronix TBS1052C`, `stock: 4`) |
-| 4 | Create item 2 | `POST /items` | `201` | `201` | Created `650241ac-dcbd-4e17-b6e6-cb74607a1c5d` (`Digital Multimeter Fluke 117`, `stock: 10`) |
-| 5 | Validation error (empty body `{}`) | `POST /items` | `400` | `400` | `{"error": "Field 'name' is required and must be a non-empty string"}` |
-| 6 | List after creates | `GET /items` | `200` | `200` | Returned `count: 2` with both created items |
-| 7 | Update item 1 stock & location | `PUT /items/826a9e49-...` | `200` | `200` | Updated to `stock: 7`, `location: "Lab A - Bench 5"` |
-| 8 | Update nonexistent item | `PUT /items/nonexistent-id-000` | `404` | `404` | `{"error": "Item not found", "itemId": "nonexistent-id-000"}` |
-| 9 | Delete item 2 | `DELETE /items/650241ac-...` | `200` | `200` | `{"deleted": true, "itemId": "650241ac-dcbd-4e17-b6e6-cb74607a1c5d"}` |
-| 10 | Delete nonexistent item | `DELETE /items/nonexistent-id-000` | `404` | `404` | `{"error": "Item not found", "itemId": "nonexistent-id-000"}` |
-| 11 | Final persistence list | `GET /items` | `200` | `200` | Returned `count: 1` with updated Oscilloscope item persisted in S3 |
+### 3.2 Data Persistence
+- Created and updated item `68b47fad-0f91-49fc-8b07-7de30261d32f` (`Oscilloscope Tektronix TBS1052C`, `stock: 7`, `location: Lab A - Bench 5`) stored as `items/68b47fad-0f91-49fc-8b07-7de30261d32f.json` (`136.0 B`) in S3 ([`06-s3-objects.png`](screenshots/06-s3-objects.png)).
+- Verified persistence **across a Lambda execution container recycle (cold start)** triggered by environment variable updates: `GET /items/68b47fad-0f91-49fc-8b07-7de30261d32f` and `GET /items` both returned `HTTP 200` with identical persisted state.
+
+### 3.3 Security
+- **S3 Bucket Privacy:** Block all public access is `On` across all 4 settings ([`10-s3-security-block-public.png`](screenshots/10-s3-security-block-public.png)).
+- **Live Security Suite (`scripts/test_security_and_recovery.ps1 -Mode Security`):** All **8/8** checks passed:
+  1. Direct S3 object access (`https://inventory-items-533267392502-us-east-1.s3.us-east-1.amazonaws.com/items/...`) → `HTTP 403`
+  2. Direct S3 bucket listing → `HTTP 403`
+  3. Path traversal (`GET /items/..%2Fsecret`) → `HTTP 400` (`Invalid itemId`)
+  4. Negative stock (`stock: -5`) → `HTTP 400`
+  5. Boolean stock (`stock: true`) → `HTTP 400`
+  6. Malformed JSON (`{bad json`) → `HTTP 400`
+  7. Plaintext `http://.../health` → refused/timed out (HTTPS enforced)
+  8. Repository secret scan → `0` exposed AWS keys or session tokens across all tracked files
+- Verbatim log: [`security-test-output.txt`](security-test-output.txt) | Screenshot: [`11-security-test-output.png`](screenshots/11-security-test-output.png).
+
+### 3.4 Failure & Recovery
+1. **Injected Outage:** Updated `inventory-handler` environment variable `BUCKET_NAME` to nonexistent `inventory-items-simulated-outage-000`.
+2. **Graceful Degradation:** `GET /health` remained `HTTP 200`, while `GET /items` returned a clean controlled `HTTP 500` JSON response `{"error": "Storage backend unavailable", "code": "NoSuchBucket"}` without leaking stack traces or internal bucket details.
+3. **Recovery & CloudWatch Logs:** Restored `BUCKET_NAME = inventory-items-533267392502-us-east-1` (forcing a new Lambda container); `GET /items/{id}` and `GET /items` immediately returned `HTTP 200` with `stock: 7` intact.
+4. **CloudWatch Invocation Trace:** Lambda Monitor shows `23` invocations across 3 distinct log streams (including the outage stream `40b42cc205b94724880c817aea68595c` at `15:12:48Z` and the recovered cold-start stream `ff2f3c63c48c47d7904406ea1a985bb0` at `15:16:16Z`).
+- Verbatim log: [`failure-recovery-output.txt`](failure-recovery-output.txt) | Screenshots: [`12-failure-recovery-output.png`](screenshots/12-failure-recovery-output.png), [`13-cloudwatch-logs.png`](screenshots/13-cloudwatch-logs.png).

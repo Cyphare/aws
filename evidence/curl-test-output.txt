@@ -1,61 +1,61 @@
 ﻿=== 1. Health Check (GET /) ===
-Request: GET https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws/
+Request: GET https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/
 Status: 200 (expected 200)
-Response: {"service": "Serverless Inventory API", "storage": "Amazon S3", "status": "ok", "endpoints": ["POST /items", "GET /items", "GET /items/{id}", "PUT /items/{id}", "DELETE /items/{id}"]}
+Response: {"service": "Serverless Inventory API", "storage": "Amazon S3", "status": "ok", "endpoints": ["GET /health", "POST /items", "GET /items", "GET /items/{id}", "PUT /items/{id}", "DELETE /items/{id}"]}
 
 === 2. Initial List (GET /items) ===
-Request: GET https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws/items
+Request: GET https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/items
 Status: 200 (expected 200)
 Response: {"items": [], "count": 0}
 
 === 3. Create Item 1 (POST /items) ===
-Request: POST https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws/items
+Request: POST https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/items
 Payload: {"name":"Oscilloscope Tektronix TBS1052C","stock":4,"location":"Lab A - Rack 2"}
 Status: 201 (expected 201)
-Response: {"itemId": "826a9e49-8ea6-4606-a1e5-d962b2e98ab1", "name": "Oscilloscope Tektronix TBS1052C", "stock": 4, "location": "Lab A - Rack 2"}
+Response: {"itemId": "68b47fad-0f91-49fc-8b07-7de30261d32f", "name": "Oscilloscope Tektronix TBS1052C", "stock": 4, "location": "Lab A - Rack 2"}
 
 === 4. Create Item 2 (POST /items) ===
-Request: POST https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws/items
+Request: POST https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/items
 Payload: {"name":"Digital Multimeter Fluke 117","stock":10,"location":"Lab B - Cabinet 1"}
 Status: 201 (expected 201)
-Response: {"itemId": "650241ac-dcbd-4e17-b6e6-cb74607a1c5d", "name": "Digital Multimeter Fluke 117", "stock": 10, "location": "Lab B - Cabinet 1"}
+Response: {"itemId": "0f25f62d-3bc9-4b18-9214-425f5249e46b", "name": "Digital Multimeter Fluke 117", "stock": 10, "location": "Lab B - Cabinet 1"}
 
 === 5. Invalid Create Missing Name (POST /items -> 400) ===
-Request: POST https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws/items
+Request: POST https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/items
 Payload: {}
 Status: 400 (expected 400)
 Response: {"error": "Field 'name' is required and must be a non-empty string"}
 
 === 6. List After Creates (GET /items) ===
-Request: GET https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws/items
+Request: GET https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/items
 Status: 200 (expected 200)
-Response: {"items": [{"itemId": "650241ac-dcbd-4e17-b6e6-cb74607a1c5d", "name": "Digital Multimeter Fluke 117", "stock": 10, "location": "Lab B - Cabinet 1"}, {"itemId": "826a9e49-8ea6-4606-a1e5-d962b2e98ab1", "name": "Oscilloscope Tektronix TBS1052C", "stock": 4, "location": "Lab A - Rack 2"}], "count": 2}
+Response: {"items": [{"itemId": "0f25f62d-3bc9-4b18-9214-425f5249e46b", "name": "Digital Multimeter Fluke 117", "stock": 10, "location": "Lab B - Cabinet 1"}, {"itemId": "68b47fad-0f91-49fc-8b07-7de30261d32f", "name": "Oscilloscope Tektronix TBS1052C", "stock": 4, "location": "Lab A - Rack 2"}], "count": 2}
 
-=== 7. Update Item 1 (PUT /items/826a9e49-8ea6-4606-a1e5-d962b2e98ab1) ===
-Request: PUT https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws/items/826a9e49-8ea6-4606-a1e5-d962b2e98ab1
+=== 7. Update Item 1 (PUT /items/68b47fad-0f91-49fc-8b07-7de30261d32f) ===
+Request: PUT https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/items/68b47fad-0f91-49fc-8b07-7de30261d32f
 Payload: {"stock":7,"location":"Lab A - Bench 5"}
 Status: 200 (expected 200)
-Response: {"itemId": "826a9e49-8ea6-4606-a1e5-d962b2e98ab1", "name": "Oscilloscope Tektronix TBS1052C", "stock": 7, "location": "Lab A - Bench 5"}
+Response: {"itemId": "68b47fad-0f91-49fc-8b07-7de30261d32f", "name": "Oscilloscope Tektronix TBS1052C", "stock": 7, "location": "Lab A - Bench 5"}
 
 === 8. Update Nonexistent Item (PUT -> 404) ===
-Request: PUT https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws/items/nonexistent-id-000
+Request: PUT https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/items/nonexistent-id-000
 Payload: {"stock":1}
 Status: 404 (expected 404)
 Response: {"error": "Item not found", "itemId": "nonexistent-id-000"}
 
-=== 9. Delete Item 2 (DELETE /items/650241ac-dcbd-4e17-b6e6-cb74607a1c5d) ===
-Request: DELETE https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws/items/650241ac-dcbd-4e17-b6e6-cb74607a1c5d
+=== 9. Delete Item 2 (DELETE /items/0f25f62d-3bc9-4b18-9214-425f5249e46b) ===
+Request: DELETE https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/items/0f25f62d-3bc9-4b18-9214-425f5249e46b
 Status: 200 (expected 200)
-Response: {"deleted": true, "itemId": "650241ac-dcbd-4e17-b6e6-cb74607a1c5d"}
+Response: {"deleted": true, "itemId": "0f25f62d-3bc9-4b18-9214-425f5249e46b"}
 
 === 10. Delete Nonexistent Item (DELETE -> 404) ===
-Request: DELETE https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws/items/nonexistent-id-000
+Request: DELETE https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/items/nonexistent-id-000
 Status: 404 (expected 404)
 Response: {"error": "Item not found", "itemId": "nonexistent-id-000"}
 
 === 11. Final List Persistence Check (GET /items) ===
-Request: GET https://rv2twgddlrfmlyge5ulx6sv7yq0nzuzt.lambda-url.us-east-1.on.aws/items
+Request: GET https://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/items
 Status: 200 (expected 200)
-Response: {"items": [{"itemId": "826a9e49-8ea6-4606-a1e5-d962b2e98ab1", "name": "Oscilloscope Tektronix TBS1052C", "stock": 7, "location": "Lab A - Bench 5"}], "count": 1}
+Response: {"items": [{"itemId": "68b47fad-0f91-49fc-8b07-7de30261d32f", "name": "Oscilloscope Tektronix TBS1052C", "stock": 7, "location": "Lab A - Bench 5"}], "count": 1}
 
 ALL 11 LIVE API CHECKS PASSED.

@@ -1,0 +1,9 @@
+=== FAILURE INJECTION & RECOVERY TEST SUITE ===
+[2026-12-04 22:12:42] Step 1: Injected fault -> BUCKET_NAME=inventory-items-simulated-outage-000
+Health check during outage : GET /health -> HTTP 200 {"service": "Serverless Inventory API", "storage": "Amazon S3", "status": "ok", "endpoints": ["GET /health", "POST /items", "GET /items", "GET /items/{id}", "PUT /items/{id}", "DELETE /items/{id}"]}
+OUTAGE controlled response : GET /items -> HTTP 500 {"error": "Storage backend unavailable", "code": "NoSuchBucket"}
+[2026-12-04 22:16:11] Step 2: Restored BUCKET_NAME=inventory-items-533267392502-us-east-1 (triggers fresh Lambda container)
+RECOVERED single item      : GET /items/68b47fad-0f91-49fc-8b07-7de30261d32f -> HTTP 200 {"itemId": "68b47fad-0f91-49fc-8b07-7de30261d32f", "name": "Oscilloscope Tektronix TBS1052C", "stock": 7, "location": "Lab A - Bench 5"}
+RECOVERED list persistence : GET /items -> HTTP 200 {"items": [{"itemId": "68b47fad-0f91-49fc-8b07-7de30261d32f", "name": "Oscilloscope Tektronix TBS1052C", "stock": 7, "location": "Lab A - Bench 5"}], "count": 1}
+
+ALL FAILURE/RECOVERY & COLD-START PERSISTENCE CHECKS PASSED.

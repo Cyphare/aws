@@ -1,0 +1,11 @@
+﻿=== SECURITY & VALIDATION TEST SUITE ===
+1. Direct S3 Object Access: GET https://inventory-items-533267392502-us-east-1.s3.us-east-1.amazonaws.com/items/68b47fad-0f91-49fc-8b07-7de30261d32f.json -> HTTP 403
+2. Direct S3 Bucket Root  : GET https://inventory-items-533267392502-us-east-1.s3.us-east-1.amazonaws.com/ -> HTTP 403
+3. Path Traversal Attempt : GET /items/..%2Fsecret -> HTTP 400 {"error": "Invalid itemId"}
+4. Negative Stock Payload : POST /items {stock:-5} -> HTTP 400 {"error": "Field 'stock' must be a non-negative integer"}
+5. Boolean Stock Payload  : POST /items {stock:true} -> HTTP 400 {"error": "Field 'stock' must be a non-negative integer"}
+6. Malformed JSON Payload : POST /items {bad json -> HTTP 400 {"error": "Request body must be valid JSON"}
+7. Plaintext HTTP Check   : GET http://pqh332ckl2jmi2cide56g6x4mu0qvrky.lambda-url.us-east-1.on.aws/health -> Connection refused/timed out (exit 28) (HTTPS enforced)
+8. Repository Secret Scan : 0 exposed AWS keys or session tokens across 25 tracked files
+
+ALL 8 SECURITY CHECKS PASSED.
