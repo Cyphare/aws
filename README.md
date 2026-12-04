@@ -67,6 +67,7 @@ flowchart TB
 | [`docs/architecture-diagram.png`](docs/architecture-diagram.png) | As-built architecture diagram |
 | [`docs/deployment-plan.md`](docs/deployment-plan.md) | Step-by-step AWS Console & CLI deployment and cleanup guide |
 | [`evidence/aws-evidence.md`](evidence/aws-evidence.md) | Live screenshots & evaluation logs for Functionality, Persistence, Security, and Failure/Recovery |
+| [`presentation/serverless-inventory-api.pptx`](presentation/serverless-inventory-api.pptx) | 8-slide companion PowerPoint overview of architecture, sandbox trade-offs, and test evidence |
 
 ---
 
