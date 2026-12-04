@@ -6,7 +6,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$BaseUrl,
 
-    [string]$BucketName = "inventory-items-992382537395-us-east-1",
+    [string]$BucketName = "inventory-items-533267392502-us-east-1",
     [string]$ItemId = ""
 )
 

@@ -26,7 +26,7 @@ except ImportError:  # pragma: no cover - local unit tests inject a mock client
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
-DEFAULT_BUCKET_NAME = "inventory-items-992382537395-us-east-1"
+DEFAULT_BUCKET_NAME = "inventory-items-533267392502-us-east-1"
 DEFAULT_ITEMS_PREFIX = "items/"
 MAX_BODY_BYTES = 65536
 _CORS_HEADERS = {
