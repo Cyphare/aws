@@ -30,8 +30,33 @@ function Invoke-CurlStatus {
             $args += @("-H", "Content-Type: application/json", "--data-binary", "@$tmpFile")
         }
         $args += $Url
+        $prevEAP = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
         $raw = & curl.exe @args 2>&1
         $exit = $LASTEXITCODE
+        $ErrorActionPreference = $prevEAP
+        if ($exit -eq 60 -and $Url.StartsWith("https://")) {
+            # Fallback to Python's OpenSSL strict-TLS client if Windows Schannel lacks the root CA
+            $pyArgs = @($Url, $Method, $(if ($tmpFile) { $tmpFile } else { "__EMPTY__" }), "$MaxTime")
+            $prevEAP2 = $ErrorActionPreference
+            $ErrorActionPreference = "Continue"
+            $raw = & python -c "
+import sys, urllib.request, urllib.error
+url, method, body_file, max_t = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4])
+data = open(body_file, 'rb').read() if body_file != '__EMPTY__' else None
+headers = {'Content-Type': 'application/json'} if data is not None else {}
+req = urllib.request.Request(url, data=data, headers=headers, method=method)
+try:
+    with urllib.request.urlopen(req, timeout=max_t) as r:
+        print(r.read().decode('utf-8', 'replace'))
+        print(f'HTTP_STATUS:{r.status}')
+except urllib.error.HTTPError as e:
+    print(e.read().decode('utf-8', 'replace'))
+    print(f'HTTP_STATUS:{e.code}')
+" @pyArgs 2>&1
+            $exit = $LASTEXITCODE
+            $ErrorActionPreference = $prevEAP2
+        }
     }
     finally {
         if ($tmpFile -and (Test-Path $tmpFile)) {
