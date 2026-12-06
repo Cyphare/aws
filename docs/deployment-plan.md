@@ -38,7 +38,7 @@ When AWS CLI sandbox credentials are configured locally:
 powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 -Region us-east-1
 ```
 
-### Option 2 — AWS Console Steps (`us-east-1`)
+### Option 2 — AWS Console Steps
 
 1. **Create Private Amazon S3 Bucket:**
    - Open **Amazon S3 → Create bucket** in `us-east-1`.
